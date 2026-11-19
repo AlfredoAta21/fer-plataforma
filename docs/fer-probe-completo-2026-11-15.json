@@ -1,0 +1,132 @@
+{
+  "fixture": "tests/fixtures/synthetic-face.png",
+  "workers": [
+    {
+      "tool": "Py-Feat",
+      "model": "Detectorv2 / face_multitask_v28 / PyTorch CPU",
+      "input_transforms": [
+        "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+        "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+        "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+      ],
+      "frame_id": "4bb68376-8b57-47ae-ae3e-bb05b8348369",
+      "timestamp": "2026-11-16T00:38:36.887759+00:00",
+      "sha256": "880af4189ff4a02cb55e652a46d095b67c6f8230e81dca5af658c4a1241f5f08",
+      "setup_ms": 7500.536900013685,
+      "benchmark_ms": {
+        "samples": [
+          377.5510999839753,
+          376.64820009376854,
+          374.91350003983825,
+          375.4508000565693,
+          381.44539995118976,
+          374.405000009574,
+          372.3917999304831,
+          383.2541999872774,
+          391.76730008330196,
+          395.4365999670699,
+          383.87959997635335,
+          375.9815999073908,
+          377.0852000452578,
+          374.7428000206128,
+          372.6451999973506,
+          375.37779996637255,
+          386.61409995984286,
+          406.32960002403706,
+          388.48239998333156,
+          380.432500038296,
+          378.7727999733761,
+          382.2546999435872,
+          378.10029997490346,
+          378.171700052917,
+          375.08460006210953,
+          375.72739995084703,
+          375.93350000679493,
+          374.7228999854997,
+          376.14349997602403,
+          385.4871999938041
+        ],
+        "median": 377.31815001461655,
+        "p95": 395.4365999670699
+      },
+      "status": "ok",
+      "face_count": 1,
+      "predicted_emotion": "Surprise",
+      "original_scores": {
+        "Neutral": 0.14864471554756165,
+        "Happy": 0.26664015650749207,
+        "Sad": 0.0007032311405055225,
+        "Surprise": 0.5780971050262451,
+        "Fear": 0.002774868393316865,
+        "Disgust": 0.0011836925987154245,
+        "Anger": 0.0019563385285437107
+      },
+      "inference_ms": 564.5675000268966,
+      "detail": null
+    },
+    {
+      "tool": "EmotiEffLib",
+      "model": "mbf_va_mtl / ONNX Runtime CPU",
+      "input_transforms": [
+        "Decodificar PNG a RGB uint8; la imagen de prueba es un recorte facial sint\u00e9tico predefinido.",
+        "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+        "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+      ],
+      "frame_id": "4bb68376-8b57-47ae-ae3e-bb05b8348369",
+      "timestamp": "2026-11-16T00:38:36.887759+00:00",
+      "sha256": "880af4189ff4a02cb55e652a46d095b67c6f8230e81dca5af658c4a1241f5f08",
+      "setup_ms": 361.7274999851361,
+      "benchmark_ms": {
+        "samples": [
+          5.357199930585921,
+          5.527199944481254,
+          5.021699937060475,
+          5.259600002318621,
+          4.9955000868067145,
+          4.901600070297718,
+          5.3669000044465065,
+          5.453599966131151,
+          5.229600006714463,
+          5.267000058665872,
+          5.2550999680534005,
+          5.0604999996721745,
+          5.183600005693734,
+          5.019400035962462,
+          5.116700078360736,
+          4.982299986295402,
+          5.06570003926754,
+          4.894800018519163,
+          5.305500002577901,
+          4.516599932685494,
+          4.570299992337823,
+          4.384599975310266,
+          4.261799971573055,
+          4.165199934504926,
+          4.054400022141635,
+          4.0216000052168965,
+          4.377200035378337,
+          4.03890002053231,
+          4.547899938188493,
+          4.320699954405427
+        ],
+        "median": 5.0074500613845885,
+        "p95": 5.453599966131151
+      },
+      "status": "ok",
+      "face_count": null,
+      "predicted_emotion": "Fear",
+      "original_scores": {
+        "Anger": 0.2756434679031372,
+        "Contempt": -1.6682652235031128,
+        "Disgust": -0.9628705978393555,
+        "Fear": 2.5950663089752197,
+        "Happiness": -0.7969743609428406,
+        "Neutral": -0.3203570246696472,
+        "Sadness": -1.666572093963623,
+        "Surprise": 2.276124954223633
+      },
+      "inference_ms": 6.986199994571507,
+      "detail": null
+    }
+  ]
+}

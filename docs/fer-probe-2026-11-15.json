@@ -1,0 +1,87 @@
+{
+  "fixture": "tests/fixtures/synthetic-face.png",
+  "workers": [
+    {
+      "tool": "Py-Feat",
+      "model": "Detectorv2 / face_multitask_v28 / PyTorch CPU",
+      "input_transforms": [
+        "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+        "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+        "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+      ],
+      "frame_id": "53f0bf09-26a4-4228-acf7-7d9af228d472",
+      "timestamp": "2026-11-16T00:29:08.590278+00:00",
+      "sha256": "880af4189ff4a02cb55e652a46d095b67c6f8230e81dca5af658c4a1241f5f08",
+      "status": "pending",
+      "face_count": null,
+      "predicted_emotion": null,
+      "original_scores": null,
+      "inference_ms": null,
+      "detail": "Pendiente: faltan los pesos locales de Detectorv2 y RetinaFace"
+    },
+    {
+      "tool": "EmotiEffLib",
+      "model": "mbf_va_mtl / ONNX Runtime CPU",
+      "input_transforms": [
+        "Decodificar PNG a RGB uint8; la imagen de prueba es un recorte facial sint\u00e9tico predefinido.",
+        "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+        "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+      ],
+      "frame_id": "53f0bf09-26a4-4228-acf7-7d9af228d472",
+      "timestamp": "2026-11-16T00:29:08.590278+00:00",
+      "sha256": "880af4189ff4a02cb55e652a46d095b67c6f8230e81dca5af658c4a1241f5f08",
+      "setup_ms": 522.6871999911964,
+      "benchmark_ms": {
+        "samples": [
+          5.422499962151051,
+          5.4911000188440084,
+          5.216300021857023,
+          5.43160003144294,
+          5.139000015333295,
+          5.203299922868609,
+          5.919200018979609,
+          5.524000036530197,
+          5.314799956977367,
+          5.319999996572733,
+          5.325999925844371,
+          4.916399950161576,
+          5.13219996355474,
+          4.984700004570186,
+          4.750399966724217,
+          4.786700010299683,
+          4.67310007661581,
+          4.682100028730929,
+          4.414099967107177,
+          5.298299947753549,
+          5.321200005710125,
+          5.160999950021505,
+          5.731699988245964,
+          5.288299988023937,
+          5.255700089037418,
+          5.257399985566735,
+          5.135099985636771,
+          4.792400053702295,
+          5.063300020992756,
+          4.645099979825318
+        ],
+        "median": 5.209799972362816,
+        "p95": 5.731699988245964
+      },
+      "status": "ok",
+      "face_count": null,
+      "predicted_emotion": "Fear",
+      "original_scores": {
+        "Anger": 0.2756434679031372,
+        "Contempt": -1.6682652235031128,
+        "Disgust": -0.9628705978393555,
+        "Fear": 2.5950663089752197,
+        "Happiness": -0.7969743609428406,
+        "Neutral": -0.3203570246696472,
+        "Sadness": -1.666572093963623,
+        "Surprise": 2.276124954223633
+      },
+      "inference_ms": 26.12329996190965,
+      "detail": null
+    }
+  ]
+}

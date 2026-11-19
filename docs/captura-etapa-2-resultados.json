@@ -1,0 +1,2369 @@
+{
+  "tests_at_1500_ms": {
+    "input": "Synthetic compositions, 640 \u00d7 480 PNG, in-process ASGI, real CPU subprocesses",
+    "cases": {
+      "one_face": {
+        "frame_id": "734cca66-1438-42a1-b166-e12312ef3f8a",
+        "session_id": 1,
+        "presentation_id": null,
+        "captured_at": "2026-11-16T20:15:17.552987Z",
+        "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+        "width": 640,
+        "height": 480,
+        "status": "complete",
+        "capture_ms": null,
+        "receive_ms": 0.24859991390258074,
+        "persistence_ms": 70.004100096412,
+        "predictions": [
+          {
+            "tool": "Py-Feat",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "status": "ok",
+            "face_count": 1,
+            "predicted_emotion": "Surprise",
+            "original_scores": {
+              "Neutral": 0.12910526990890503,
+              "Happy": 0.2728347182273865,
+              "Sad": 0.000584263529162854,
+              "Surprise": 0.5927389860153198,
+              "Fear": 0.0019056771416217089,
+              "Disgust": 0.0012091066455468535,
+              "Anger": 0.001621912932023406
+            },
+            "inference_ms": 1023.4700998989865,
+            "timings": {
+              "detection_ms": 752.7643999783322,
+              "classification_ms": 265.4304999159649,
+              "decode_ms": 7.4344000313431025,
+              "worker_ms": 13923.880300018936,
+              "setup_ms": 12469.922100077383,
+              "execution_ms": 13502.344200038351,
+              "ipc_ms": 421.5360999805853
+            },
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ],
+            "error_detail": null
+          },
+          {
+            "tool": "EmotiEffLib",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "status": "ok",
+            "face_count": 1,
+            "predicted_emotion": "Surprise",
+            "original_scores": {
+              "Anger": 0.6839829683303833,
+              "Contempt": -1.4141470193862915,
+              "Disgust": -1.2139697074890137,
+              "Fear": 2.518686056137085,
+              "Happiness": 0.09746131300926208,
+              "Neutral": -0.4413790702819824,
+              "Sadness": -2.6623189449310303,
+              "Surprise": 2.687448024749756
+            },
+            "inference_ms": 31.547100050374866,
+            "timings": {
+              "detection_ms": 18.41919997241348,
+              "classification_ms": 11.730400030501187,
+              "decode_ms": 28.108499944210052,
+              "worker_ms": 1124.2434999439865,
+              "setup_ms": 638.1422000704333,
+              "execution_ms": 698.6857999581844,
+              "ipc_ms": 425.5576999858022
+            },
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ],
+            "error_detail": null
+          }
+        ],
+        "request_ms": 14006.24879996758
+      },
+      "no_face": {
+        "frame_id": "94af540b-d799-41ea-94a3-4dee01d3fb02",
+        "session_id": 1,
+        "presentation_id": null,
+        "captured_at": "2026-11-16T20:15:31.558880Z",
+        "sha256": "7a807a3d4d5e2d2f39c6eea119e789d0b995660bad87e5b9c6dfb9d0e27c3ea5",
+        "width": 640,
+        "height": 480,
+        "status": "complete",
+        "capture_ms": null,
+        "receive_ms": 0.1860000193119049,
+        "persistence_ms": 55.785599979572,
+        "predictions": [
+          {
+            "tool": "Py-Feat",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "status": "no_face",
+            "face_count": 0,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 986.9754000101238,
+            "timings": {
+              "detection_ms": 705.1012000301853,
+              "classification_ms": 277.4981000693515,
+              "decode_ms": 3.8969999877735972,
+              "worker_ms": 992.2580999555066,
+              "execution_ms": 991.6476999642327,
+              "ipc_ms": 0.61039999127388
+            },
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ],
+            "error_detail": null
+          },
+          {
+            "tool": "EmotiEffLib",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "status": "no_face",
+            "face_count": 0,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 21.081399987451732,
+            "timings": {
+              "detection_ms": 21.081399987451732,
+              "decode_ms": 2.695400035008788,
+              "worker_ms": 24.875200004316866,
+              "execution_ms": 24.378999951295555,
+              "ipc_ms": 0.49620005302131176
+            },
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ],
+            "error_detail": null
+          }
+        ],
+        "request_ms": 1054.8333999468014
+      },
+      "multiple_faces": {
+        "frame_id": "c40a8f1c-c7ad-4372-9bb7-329bdfed0208",
+        "session_id": 1,
+        "presentation_id": null,
+        "captured_at": "2026-11-16T20:15:32.613982Z",
+        "sha256": "a057a1fb758d92d9aa3bcc5046a794efc7e872ef06dc04359925fb0c61f9adc0",
+        "width": 640,
+        "height": 480,
+        "status": "complete",
+        "capture_ms": null,
+        "receive_ms": 0.1852000132203102,
+        "persistence_ms": 58.329900028184056,
+        "predictions": [
+          {
+            "tool": "Py-Feat",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "status": "multiple_faces",
+            "face_count": 2,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 1222.4042000016198,
+            "timings": {
+              "detection_ms": 720.4424999654293,
+              "classification_ms": 497.6996999466792,
+              "decode_ms": 2.7007999597117305,
+              "worker_ms": 1226.4811999630183,
+              "execution_ms": 1225.868699955754,
+              "ipc_ms": 0.6125000072643161
+            },
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ],
+            "error_detail": null
+          },
+          {
+            "tool": "EmotiEffLib",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "status": "multiple_faces",
+            "face_count": 2,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 18.03709997329861,
+            "timings": {
+              "detection_ms": 18.03709997329861,
+              "decode_ms": 2.9621999710798264,
+              "worker_ms": 22.08449994213879,
+              "execution_ms": 21.614099969156086,
+              "ipc_ms": 0.47039997298270464
+            },
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ],
+            "error_detail": null
+          }
+        ],
+        "request_ms": 1291.7733000358567
+      }
+    },
+    "paced": {
+      "offered_interval_ms": 1500.0,
+      "offered": 12,
+      "skipped_client": 5,
+      "elapsed_s": 18.232644299976528,
+      "complete": 7,
+      "dropped": 0,
+      "request_median_ms": 1588.6838999576867,
+      "request_p95_ms": 1731.9814999355003,
+      "samples": [
+        {
+          "frame_id": "190e7984-6fd2-415f-b12e-d8778a177f9d",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:33.905468Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.17939996905624866,
+          "persistence_ms": 57.64959997031838,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1014.4460999872535,
+              "timings": {
+                "detection_ms": 743.703099898994,
+                "classification_ms": 266.4470999734476,
+                "decode_ms": 4.201600095257163,
+                "worker_ms": 1020.6285000313073,
+                "execution_ms": 1020.1310000848025,
+                "ipc_ms": 0.4974999465048313
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 34.02400005143136,
+              "timings": {
+                "detection_ms": 22.103600087575614,
+                "classification_ms": 10.661500040441751,
+                "decode_ms": 4.253900027833879,
+                "worker_ms": 61.993999988771975,
+                "execution_ms": 39.315100060775876,
+                "ipc_ms": 22.6788999279961
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1084.6518001053482
+        },
+        {
+          "frame_id": "1acf1a9d-2118-4c94-a778-38fbfe5b3c1e",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:35.406262Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.3302000695839524,
+          "persistence_ms": 98.84150011930615,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1409.6566000953317,
+              "timings": {
+                "detection_ms": 1060.6207000091672,
+                "classification_ms": 343.8957000616938,
+                "decode_ms": 4.871900076977909,
+                "worker_ms": 1417.4517000792548,
+                "execution_ms": 1416.8837999459356,
+                "ipc_ms": 0.5679001333191991
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 105.7579000480473,
+              "timings": {
+                "detection_ms": 29.18920002412051,
+                "classification_ms": 74.63500008452684,
+                "decode_ms": 5.300699966028333,
+                "worker_ms": 112.76759998872876,
+                "execution_ms": 112.11380001623183,
+                "ipc_ms": 0.6537999724969268
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1528.1906001036987
+        },
+        {
+          "frame_id": "f5a587c8-8b05-4750-aec8-798d2570b462",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:38.406315Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.26999996043741703,
+          "persistence_ms": 104.51460001058877,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1492.0882999431342,
+              "timings": {
+                "detection_ms": 1081.8305000429973,
+                "classification_ms": 404.8331000376493,
+                "decode_ms": 4.230099963024259,
+                "worker_ms": 1499.2589999455959,
+                "execution_ms": 1498.4078999841586,
+                "ipc_ms": 0.851099961437285
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 102.83019999042153,
+              "timings": {
+                "detection_ms": 32.268699957057834,
+                "classification_ms": 68.44259996432811,
+                "decode_ms": 4.915700061246753,
+                "worker_ms": 109.56470004748553,
+                "execution_ms": 108.79339999519289,
+                "ipc_ms": 0.771300052292645
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1614.2662999918684
+        },
+        {
+          "frame_id": "a3ae1c7a-d74c-4f34-bd19-544728c4e3b9",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:41.406372Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.2794999163597822,
+          "persistence_ms": 100.2314001088962,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1499.3669000687078,
+              "timings": {
+                "detection_ms": 1081.9824999198318,
+                "classification_ms": 411.71819996088743,
+                "decode_ms": 4.841199959628284,
+                "worker_ms": 1507.0760000962764,
+                "execution_ms": 1506.287300027907,
+                "ipc_ms": 0.7887000683695078
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 49.88180007785559,
+              "timings": {
+                "detection_ms": 35.49800009932369,
+                "classification_ms": 12.405800051055849,
+                "decode_ms": 5.435100058093667,
+                "worker_ms": 57.89510009344667,
+                "execution_ms": 56.419000029563904,
+                "ipc_ms": 1.4761000638827682
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1619.6634999942034
+        },
+        {
+          "frame_id": "4ceaa664-a3d5-41a3-b92a-509990b9270f",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:44.406024Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.26290002278983593,
+          "persistence_ms": 61.56219996046275,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1508.6525999940932,
+              "timings": {
+                "detection_ms": 1091.1713000386953,
+                "classification_ms": 411.9205999886617,
+                "decode_ms": 5.828200024552643,
+                "worker_ms": 1517.6542999688536,
+                "execution_ms": 1516.8423000723124,
+                "ipc_ms": 0.8119998965412378
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 42.26270003709942,
+              "timings": {
+                "detection_ms": 28.785399976186454,
+                "classification_ms": 11.297999997623265,
+                "decode_ms": 6.383899948559701,
+                "worker_ms": 72.43259996175766,
+                "execution_ms": 49.66969997622073,
+                "ipc_ms": 22.762899985536933
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1588.6838999576867
+        },
+        {
+          "frame_id": "f896012a-f9a4-4226-831e-40047787dc01",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:47.405733Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.25889999233186245,
+          "persistence_ms": 63.889099983498454,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1500.231400015764,
+              "timings": {
+                "detection_ms": 1077.8012999799103,
+                "classification_ms": 416.88629996497184,
+                "decode_ms": 4.113999893888831,
+                "worker_ms": 1507.1708000032231,
+                "execution_ms": 1506.365800043568,
+                "ipc_ms": 0.8049999596551061
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 42.81949996948242,
+              "timings": {
+                "detection_ms": 29.672699980437756,
+                "classification_ms": 11.208600015379488,
+                "decode_ms": 4.656500066630542,
+                "worker_ms": 70.27579995337874,
+                "execution_ms": 48.39110001921654,
+                "ipc_ms": 21.8846999341622
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1580.2530000219122
+        },
+        {
+          "frame_id": "ca7935f8-3f55-4b53-bea9-55d31c400d22",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:50.405736Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.2332000294700265,
+          "persistence_ms": 79.136100015603,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1632.6441999990493,
+              "timings": {
+                "detection_ms": 1133.595300023444,
+                "classification_ms": 492.69829993136227,
+                "decode_ms": 4.560899920761585,
+                "worker_ms": 1641.5153000270948,
+                "execution_ms": 1640.8440000377595,
+                "ipc_ms": 0.6712999893352389
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 57.49500007368624,
+              "timings": {
+                "detection_ms": 41.60980007145554,
+                "classification_ms": 13.259700033813715,
+                "decode_ms": 5.200399900786579,
+                "worker_ms": 91.51429997291416,
+                "execution_ms": 64.12630004342645,
+                "ipc_ms": 27.387999929487705
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1731.9814999355003
+        }
+      ]
+    },
+    "burst": {
+      "complete": 1,
+      "dropped": 5,
+      "samples": [
+        {
+          "frame_id": "ba76a78d-1e7a-40d6-b181-a8fff1a51bc6",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:52.138494Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.2468000166118145,
+          "persistence_ms": 182.74980003479868,
+          "predictions": [],
+          "request_ms": 217.61029993649572
+        },
+        {
+          "frame_id": "60ef2bb9-b0e8-4d26-866e-c7960eeef3bb",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:52.139810Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.6424000021070242,
+          "persistence_ms": 71.9169001094997,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1366.4705000119284,
+              "timings": {
+                "detection_ms": 1024.7776999603957,
+                "classification_ms": 336.0074999509379,
+                "decode_ms": 5.521400016732514,
+                "worker_ms": 1376.077799941413,
+                "execution_ms": 1374.0975999971852,
+                "ipc_ms": 1.9801999442279339
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 78.91320006456226,
+              "timings": {
+                "detection_ms": 34.505799994803965,
+                "classification_ms": 42.06230002455413,
+                "decode_ms": 5.502999993041158,
+                "worker_ms": 86.35839994531125,
+                "execution_ms": 85.25220002047718,
+                "ipc_ms": 1.1061999248340726
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1474.5260999770835
+        },
+        {
+          "frame_id": "bcb63eeb-c883-43ad-bf76-d2c884f29d20",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:52.142289Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.2587999915704131,
+          "persistence_ms": 169.45729998406023,
+          "predictions": [],
+          "request_ms": 201.32750004995614
+        },
+        {
+          "frame_id": "3d4862cc-e08b-42a1-85da-6b937fc7bc73",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:52.145309Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.2506999298930168,
+          "persistence_ms": 118.92749997787178,
+          "predictions": [],
+          "request_ms": 160.40419996716082
+        },
+        {
+          "frame_id": "b06dc0d4-112b-4c5b-98dd-858a12042642",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:52.152787Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.24560000747442245,
+          "persistence_ms": 20.48790000844747,
+          "predictions": [],
+          "request_ms": 70.41379995644093
+        },
+        {
+          "frame_id": "23f3bd3f-2e23-4a20-9a1f-e127cba56a54",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:15:52.158475Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.28629996813833714,
+          "persistence_ms": 141.0734000382945,
+          "predictions": [],
+          "request_ms": 176.3498999644071
+        }
+      ]
+    }
+  },
+  "tests_at_2000_ms": {
+    "input": "Synthetic compositions, 640 \u00d7 480 PNG, in-process ASGI, real CPU subprocesses",
+    "cases": {
+      "one_face": {
+        "frame_id": "a669880d-e316-4429-adb0-2db4e73e8945",
+        "session_id": 1,
+        "presentation_id": null,
+        "captured_at": "2026-11-16T20:18:15.130270Z",
+        "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+        "width": 640,
+        "height": 480,
+        "status": "complete",
+        "capture_ms": null,
+        "receive_ms": 0.22250006441026926,
+        "persistence_ms": 68.27009993139654,
+        "predictions": [
+          {
+            "tool": "Py-Feat",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "status": "ok",
+            "face_count": 1,
+            "predicted_emotion": "Surprise",
+            "original_scores": {
+              "Neutral": 0.12910526990890503,
+              "Happy": 0.2728347182273865,
+              "Sad": 0.000584263529162854,
+              "Surprise": 0.5927389860153198,
+              "Fear": 0.0019056771416217089,
+              "Disgust": 0.0012091066455468535,
+              "Anger": 0.001621912932023406
+            },
+            "inference_ms": 1033.385399961844,
+            "timings": {
+              "detection_ms": 758.1817000173032,
+              "classification_ms": 269.8175000259653,
+              "decode_ms": 7.128500030376017,
+              "worker_ms": 14120.066200033762,
+              "setup_ms": 12665.654000011273,
+              "execution_ms": 13707.778999931179,
+              "ipc_ms": 412.2872001025826
+            },
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ],
+            "error_detail": null
+          },
+          {
+            "tool": "EmotiEffLib",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "status": "ok",
+            "face_count": 1,
+            "predicted_emotion": "Surprise",
+            "original_scores": {
+              "Anger": 0.6839829683303833,
+              "Contempt": -1.4141470193862915,
+              "Disgust": -1.2139697074890137,
+              "Fear": 2.518686056137085,
+              "Happiness": 0.09746131300926208,
+              "Neutral": -0.4413790702819824,
+              "Sadness": -2.6623189449310303,
+              "Surprise": 2.687448024749756
+            },
+            "inference_ms": 28.485800023190677,
+            "timings": {
+              "detection_ms": 17.61630002874881,
+              "classification_ms": 9.448700002394617,
+              "decode_ms": 28.155800071544945,
+              "worker_ms": 1103.5772999748588,
+              "setup_ms": 635.0991999497637,
+              "execution_ms": 692.1259999508038,
+              "ipc_ms": 411.45130002405494
+            },
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ],
+            "error_detail": null
+          }
+        ],
+        "request_ms": 14201.16749999579
+      },
+      "no_face": {
+        "frame_id": "df097df9-154b-46df-bfc6-5dd32a341f7a",
+        "session_id": 1,
+        "presentation_id": null,
+        "captured_at": "2026-11-16T20:18:29.330978Z",
+        "sha256": "7a807a3d4d5e2d2f39c6eea119e789d0b995660bad87e5b9c6dfb9d0e27c3ea5",
+        "width": 640,
+        "height": 480,
+        "status": "complete",
+        "capture_ms": null,
+        "receive_ms": 0.17390004359185696,
+        "persistence_ms": 58.03730001207441,
+        "predictions": [
+          {
+            "tool": "Py-Feat",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "status": "no_face",
+            "face_count": 0,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 993.4850999852642,
+            "timings": {
+              "detection_ms": 725.075599970296,
+              "classification_ms": 264.36270005069673,
+              "decode_ms": 3.2951999455690384,
+              "worker_ms": 998.0598000111058,
+              "execution_ms": 997.5688999984413,
+              "ipc_ms": 0.4909000126644969
+            },
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ],
+            "error_detail": null
+          },
+          {
+            "tool": "EmotiEffLib",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "status": "no_face",
+            "face_count": 0,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 26.05109999421984,
+            "timings": {
+              "detection_ms": 26.05109999421984,
+              "decode_ms": 2.51140003092587,
+              "worker_ms": 29.406600049696863,
+              "execution_ms": 28.956900001503527,
+              "ipc_ms": 0.44970004819333553
+            },
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ],
+            "error_detail": null
+          }
+        ],
+        "request_ms": 1062.5870999647304
+      },
+      "multiple_faces": {
+        "frame_id": "a15e320c-d062-42d4-b33b-ba9b0b538027",
+        "session_id": 1,
+        "presentation_id": null,
+        "captured_at": "2026-11-16T20:18:30.393627Z",
+        "sha256": "a057a1fb758d92d9aa3bcc5046a794efc7e872ef06dc04359925fb0c61f9adc0",
+        "width": 640,
+        "height": 480,
+        "status": "complete",
+        "capture_ms": null,
+        "receive_ms": 0.1873000292107463,
+        "persistence_ms": 56.56849988736212,
+        "predictions": [
+          {
+            "tool": "Py-Feat",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "status": "multiple_faces",
+            "face_count": 2,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 1225.6501999218017,
+            "timings": {
+              "detection_ms": 723.3924999600276,
+              "classification_ms": 498.2648999430239,
+              "decode_ms": 2.5504999794065952,
+              "worker_ms": 1229.525199974887,
+              "execution_ms": 1229.007999994792,
+              "ipc_ms": 0.5171999800950289
+            },
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ],
+            "error_detail": null
+          },
+          {
+            "tool": "EmotiEffLib",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "status": "multiple_faces",
+            "face_count": 2,
+            "predicted_emotion": null,
+            "original_scores": null,
+            "inference_ms": 22.34250004403293,
+            "timings": {
+              "detection_ms": 22.34250004403293,
+              "decode_ms": 3.013300010934472,
+              "worker_ms": 26.31320001091808,
+              "execution_ms": 25.800400064326823,
+              "ipc_ms": 0.512799946591258
+            },
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ],
+            "error_detail": null
+          }
+        ],
+        "request_ms": 1292.664699954912
+      }
+    },
+    "paced": {
+      "offered_interval_ms": 2000.0,
+      "offered": 12,
+      "skipped_client": 0,
+      "elapsed_s": 23.467425500042737,
+      "complete": 12,
+      "dropped": 0,
+      "request_median_ms": 1512.8662000061013,
+      "request_p95_ms": 1647.8819999611005,
+      "samples": [
+        {
+          "frame_id": "9330bf2b-f5c4-4a61-a8eb-3a1362061602",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:31.685635Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.18119998276233673,
+          "persistence_ms": 36.07010003179312,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1066.891499911435,
+              "timings": {
+                "detection_ms": 781.4417999470606,
+                "classification_ms": 281.38589998707175,
+                "decode_ms": 2.9609999619424343,
+                "worker_ms": 1071.863199933432,
+                "execution_ms": 1071.3659999892116,
+                "ipc_ms": 0.4971999442204833
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 89.65780003927648,
+              "timings": {
+                "detection_ms": 22.958199959248304,
+                "classification_ms": 65.45780005399138,
+                "decode_ms": 2.7871999191120267,
+                "worker_ms": 93.2164000114426,
+                "execution_ms": 92.76030003093183,
+                "ipc_ms": 0.4560999805107713
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1114.77600003127
+        },
+        {
+          "frame_id": "4ae3e276-50b4-4b83-b7d2-40a9549e20c8",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:33.686486Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.26279990561306477,
+          "persistence_ms": 67.48199998401105,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1547.5152999861166,
+              "timings": {
+                "detection_ms": 1072.2663000924513,
+                "classification_ms": 469.1946000093594,
+                "decode_ms": 4.052400006912649,
+                "worker_ms": 1555.387399974279,
+                "execution_ms": 1554.675200022757,
+                "ipc_ms": 0.7121999515220523
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 46.05240002274513,
+              "timings": {
+                "detection_ms": 32.46180003043264,
+                "classification_ms": 11.192900012247264,
+                "decode_ms": 4.157699993811548,
+                "worker_ms": 72.88670004345477,
+                "execution_ms": 50.72539998218417,
+                "ipc_ms": 22.161300061270595
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1633.5830999305472
+        },
+        {
+          "frame_id": "07d766ed-7810-494f-a5ce-759957adde0f",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:35.686302Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.24079997092485428,
+          "persistence_ms": 59.67040010727942,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1357.2355000069365,
+              "timings": {
+                "detection_ms": 1019.861500011757,
+                "classification_ms": 332.2149000596255,
+                "decode_ms": 5.432699923403561,
+                "worker_ms": 1365.519600105472,
+                "execution_ms": 1364.6991000277922,
+                "ipc_ms": 0.8205000776797533
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 42.84509993158281,
+              "timings": {
+                "detection_ms": 30.775399995036423,
+                "classification_ms": 10.498199961148202,
+                "decode_ms": 5.578299984335899,
+                "worker_ms": 66.54080003499985,
+                "execution_ms": 49.00880006607622,
+                "ipc_ms": 17.53199996892363
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1435.7599000213668
+        },
+        {
+          "frame_id": "83f11288-0213-46b1-832f-1eed7689a32c",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:37.686461Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.2717999741435051,
+          "persistence_ms": 103.75570005271584,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1508.6359000997618,
+              "timings": {
+                "detection_ms": 1093.0474000051618,
+                "classification_ms": 409.730700077489,
+                "decode_ms": 3.752900054678321,
+                "worker_ms": 1515.1927000842988,
+                "execution_ms": 1514.4748999737203,
+                "ipc_ms": 0.717800110578537
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 110.82970001734793,
+              "timings": {
+                "detection_ms": 33.415099955163896,
+                "classification_ms": 75.55589999537915,
+                "decode_ms": 3.6616999423131347,
+                "worker_ms": 115.65779999364167,
+                "execution_ms": 114.99730008654296,
+                "ipc_ms": 0.6604999070987105
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1629.0137000614777
+        },
+        {
+          "frame_id": "a437ef29-e962-4c56-b3c0-1f61caaf3c0a",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:39.686358Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.26510003954172134,
+          "persistence_ms": 59.017700026743114,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1453.2127999700606,
+              "timings": {
+                "detection_ms": 1064.4037000602111,
+                "classification_ms": 383.8846000144258,
+                "decode_ms": 4.510700004175305,
+                "worker_ms": 1460.4224000358954,
+                "execution_ms": 1459.8104000324383,
+                "ipc_ms": 0.6120000034570694
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 42.042699991725385,
+              "timings": {
+                "detection_ms": 28.468300006352365,
+                "classification_ms": 11.511599994264543,
+                "decode_ms": 4.63569990824908,
+                "worker_ms": 64.69739996828139,
+                "execution_ms": 47.217900049872696,
+                "ipc_ms": 17.479499918408692
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1528.7270999979228
+        },
+        {
+          "frame_id": "a1e7cc73-e962-48ac-a78e-438a18588e12",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:41.686245Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.27459999546408653,
+          "persistence_ms": 63.17450001370162,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1486.7227000650018,
+              "timings": {
+                "detection_ms": 1114.475200069137,
+                "classification_ms": 365.8842999720946,
+                "decode_ms": 4.939200007356703,
+                "worker_ms": 1494.7560000000522,
+                "execution_ms": 1494.037299999036,
+                "ipc_ms": 0.7187000010162592
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 42.19419998116791,
+              "timings": {
+                "detection_ms": 29.238199931569397,
+                "classification_ms": 11.118900030851364,
+                "decode_ms": 4.898000042885542,
+                "worker_ms": 70.03619999159127,
+                "execution_ms": 47.63839999213815,
+                "ipc_ms": 22.397799999453127
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1567.0230999821797
+        },
+        {
+          "frame_id": "2a2dd388-5b86-43c2-b80d-5dec8adafa09",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:43.686109Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.255799968726933,
+          "persistence_ms": 102.83310001250356,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1527.6864999905229,
+              "timings": {
+                "detection_ms": 1085.5999999912456,
+                "classification_ms": 436.2094000680372,
+                "decode_ms": 4.153500078245997,
+                "worker_ms": 1534.8811999429017,
+                "execution_ms": 1534.1214999789372,
+                "ipc_ms": 0.7596999639645219
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 43.771900003775954,
+              "timings": {
+                "detection_ms": 30.8257999131456,
+                "classification_ms": 10.982700041495264,
+                "decode_ms": 4.2351000010967255,
+                "worker_ms": 71.02449994999915,
+                "execution_ms": 48.53150004055351,
+                "ipc_ms": 22.492999909445643
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1647.8819999611005
+        },
+        {
+          "frame_id": "e951bfb4-375e-4990-b649-d65d0bd81b53",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:45.686305Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.2652000403031707,
+          "persistence_ms": 98.73369999695569,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1113.3251999272034,
+              "timings": {
+                "detection_ms": 846.6304000467062,
+                "classification_ms": 262.46070000343025,
+                "decode_ms": 3.396900021471083,
+                "worker_ms": 1119.023700011894,
+                "execution_ms": 1118.3645999990404,
+                "ipc_ms": 0.6591000128537416
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 39.63280003517866,
+              "timings": {
+                "detection_ms": 26.693099993281066,
+                "classification_ms": 11.338000069372356,
+                "decode_ms": 5.057399976067245,
+                "worker_ms": 45.91230000369251,
+                "execution_ms": 45.110999955795705,
+                "ipc_ms": 0.8013000478968024
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1226.726399967447
+        },
+        {
+          "frame_id": "6334e87c-b9de-4609-bf77-72c94dba0f9a",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:47.685983Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.3485999768599868,
+          "persistence_ms": 64.38350002281368,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1052.903600037098,
+              "timings": {
+                "detection_ms": 779.7932999674231,
+                "classification_ms": 268.5996999498457,
+                "decode_ms": 5.8865000028163195,
+                "worker_ms": 1061.2195000285283,
+                "execution_ms": 1060.4984000092372,
+                "ipc_ms": 0.7211000192910433
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 64.98699996154755,
+              "timings": {
+                "detection_ms": 45.66589999012649,
+                "classification_ms": 15.029800008051097,
+                "decode_ms": 5.793599993921816,
+                "worker_ms": 72.53679994028062,
+                "execution_ms": 71.5551000321284,
+                "ipc_ms": 0.9816999081522226
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1137.043899972923
+        },
+        {
+          "frame_id": "5d4b3610-632e-4fc7-b338-ed88587d70f5",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:49.685978Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.2117000985890627,
+          "persistence_ms": 60.6627999804914,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1548.1798999244347,
+              "timings": {
+                "detection_ms": 1139.97030002065,
+                "classification_ms": 400.93930007424206,
+                "decode_ms": 3.81799996830523,
+                "worker_ms": 1555.9352999553084,
+                "execution_ms": 1555.1959000295028,
+                "ipc_ms": 0.7393999258056283
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 117.38259997218847,
+              "timings": {
+                "detection_ms": 38.408600026741624,
+                "classification_ms": 77.01509993057698,
+                "decode_ms": 4.460299969650805,
+                "worker_ms": 123.15409991424531,
+                "execution_ms": 122.40120000205934,
+                "ipc_ms": 0.752899912185967
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1627.1392999915406
+        },
+        {
+          "frame_id": "1e2ec701-4f45-4978-b04d-c534a963880c",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:51.685784Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.2324000233784318,
+          "persistence_ms": 60.46550010796636,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1422.1760999644175,
+              "timings": {
+                "detection_ms": 1070.0183999724686,
+                "classification_ms": 344.86200008541346,
+                "decode_ms": 3.033099928870797,
+                "worker_ms": 1428.1479999190196,
+                "execution_ms": 1427.5323000038043,
+                "ipc_ms": 0.615699915215373
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 96.14819998387247,
+              "timings": {
+                "detection_ms": 28.835700009949505,
+                "classification_ms": 65.88559993542731,
+                "decode_ms": 2.931099967099726,
+                "worker_ms": 100.82689998671412,
+                "execution_ms": 99.47040001861751,
+                "ipc_ms": 1.3564999680966139
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1497.0053000142798
+        },
+        {
+          "frame_id": "16009fde-56b8-4fb3-b9c9-5b96c44014a0",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:53.685785Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.2911000046879053,
+          "persistence_ms": 104.23549998085946,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1340.9686000086367,
+              "timings": {
+                "detection_ms": 990.250000031665,
+                "classification_ms": 344.92439997848123,
+                "decode_ms": 6.0801999643445015,
+                "worker_ms": 1349.7068999568,
+                "execution_ms": 1348.9517000271007,
+                "ipc_ms": 0.7551999296993017
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 46.90940002910793,
+              "timings": {
+                "detection_ms": 32.19639998860657,
+                "classification_ms": 11.940600001253188,
+                "decode_ms": 5.8871000073850155,
+                "worker_ms": 54.38839993439615,
+                "execution_ms": 53.36589994840324,
+                "ipc_ms": 1.0224999859929085
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1466.608599992469
+        }
+      ]
+    },
+    "burst": {
+      "complete": 1,
+      "dropped": 5,
+      "samples": [
+        {
+          "frame_id": "77d5810d-0d10-49a9-99e6-4a8027e2b8f8",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:55.153241Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.17879996448755264,
+          "persistence_ms": 147.4192999303341,
+          "predictions": [],
+          "request_ms": 177.93620005249977
+        },
+        {
+          "frame_id": "6da83abe-4c7b-4d99-9b58-28fc7aeb61fc",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:55.154240Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.12019998393952847,
+          "persistence_ms": 85.13339993078262,
+          "predictions": [],
+          "request_ms": 115.86789996363223
+        },
+        {
+          "frame_id": "4a48b4a2-01f5-46d8-a8a5-74f2e52751ea",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:55.155237Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "complete",
+          "capture_ms": null,
+          "receive_ms": 0.18540001474320889,
+          "persistence_ms": 28.46780000254512,
+          "predictions": [
+            {
+              "tool": "Py-Feat",
+              "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Neutral": 0.12910526990890503,
+                "Happy": 0.2728347182273865,
+                "Sad": 0.000584263529162854,
+                "Surprise": 0.5927389860153198,
+                "Fear": 0.0019056771416217089,
+                "Disgust": 0.0012091066455468535,
+                "Anger": 0.001621912932023406
+              },
+              "inference_ms": 1417.9699999513105,
+              "timings": {
+                "detection_ms": 1053.3666999544948,
+                "classification_ms": 359.23119995277375,
+                "decode_ms": 3.067399957217276,
+                "worker_ms": 1424.6418999973685,
+                "execution_ms": 1424.085000064224,
+                "ipc_ms": 0.5568999331444502
+              },
+              "input_transforms": [
+                "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+                "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+                "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+              ],
+              "error_detail": null
+            },
+            {
+              "tool": "EmotiEffLib",
+              "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+              "status": "ok",
+              "face_count": 1,
+              "predicted_emotion": "Surprise",
+              "original_scores": {
+                "Anger": 0.6839829683303833,
+                "Contempt": -1.4141470193862915,
+                "Disgust": -1.2139697074890137,
+                "Fear": 2.518686056137085,
+                "Happiness": 0.09746131300926208,
+                "Neutral": -0.4413790702819824,
+                "Sadness": -2.6623189449310303,
+                "Surprise": 2.687448024749756
+              },
+              "inference_ms": 84.4739000312984,
+              "timings": {
+                "detection_ms": 25.92669997829944,
+                "classification_ms": 56.89720006193966,
+                "decode_ms": 2.942899940535426,
+                "worker_ms": 88.35510001517832,
+                "execution_ms": 87.80650002881885,
+                "ipc_ms": 0.548599986359477
+              },
+              "input_transforms": [
+                "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+                "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+                "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+                "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+                "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+              ],
+              "error_detail": null
+            }
+          ],
+          "request_ms": 1469.3183000199497
+        },
+        {
+          "frame_id": "dd00f900-a0a4-4f11-823e-dc539a0b8f73",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:55.156297Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.18420000560581684,
+          "persistence_ms": 171.9370000064373,
+          "predictions": [],
+          "request_ms": 196.10349996946752
+        },
+        {
+          "frame_id": "c5d0189f-78b8-4a69-9fab-dfd5fb60b9e4",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:55.157663Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.27489999774843454,
+          "persistence_ms": 128.36069997865707,
+          "predictions": [],
+          "request_ms": 157.68689999822527
+        },
+        {
+          "frame_id": "11044e32-f09b-490e-b26e-d0482b48efcd",
+          "session_id": 1,
+          "presentation_id": null,
+          "captured_at": "2026-11-16T20:18:55.159769Z",
+          "sha256": "9637030fc408830dad034c2b4c5d880cf4e6b036f0e3c583a413535ec8767e28",
+          "width": 640,
+          "height": 480,
+          "status": "dropped_busy",
+          "capture_ms": null,
+          "receive_ms": 0.19809999503195286,
+          "persistence_ms": 28.95649999845773,
+          "predictions": [],
+          "request_ms": 95.70659999735653
+        }
+      ]
+    }
+  },
+  "edge_fake_camera_cold_start": {
+    "session": {
+      "id": 1,
+      "consent_version": "piloto-2026-11-16",
+      "skipped_samples": 10,
+      "unconfirmed_samples": 0,
+      "ended_at": "2026-11-16 20:11:37.956543"
+    },
+    "frame": {
+      "id": "3394f138-d236-475a-9f4f-3d40693d4023",
+      "session_id": 1,
+      "sha256": "2f4b470ae97e6668d0f3cdcc3b19e2ef7abc8f0558644473ad16869b3ffcdc67",
+      "captured_at": "2026-11-16 20:11:21.546000",
+      "width": 640,
+      "height": 480,
+      "status": "complete",
+      "capture_ms": 80.29999995231628,
+      "receive_ms": 24.098900030367076
+    },
+    "predictions": [
+      {
+        "frame_id": "3394f138-d236-475a-9f4f-3d40693d4023",
+        "tool": "EmotiEffLib",
+        "status": "no_face",
+        "face_count": 0,
+        "timings": {
+          "detection_ms": 25.124500039964914,
+          "decode_ms": 23.963100044056773,
+          "worker_ms": 1191.7826000135392,
+          "setup_ms": 703.4137999871746,
+          "execution_ms": 753.1232999172062,
+          "ipc_ms": 438.659300096333
+        }
+      },
+      {
+        "frame_id": "3394f138-d236-475a-9f4f-3d40693d4023",
+        "tool": "Py-Feat",
+        "status": "no_face",
+        "face_count": 0,
+        "timings": {
+          "detection_ms": 807.7578999800608,
+          "classification_ms": 320.3478999203071,
+          "decode_ms": 9.566700085997581,
+          "worker_ms": 16123.589299968444,
+          "setup_ms": 14537.05450007692,
+          "execution_ms": 15683.636500034481,
+          "ipc_ms": 439.9527999339625
+        }
+      }
+    ],
+    "sample_interval_ms": 1500
+  }
+}

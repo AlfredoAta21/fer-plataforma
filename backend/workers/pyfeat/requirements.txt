@@ -1,0 +1,6 @@
+# Install matching CPU builds of torch and torchvision first, as shown in README.md.
+py-feat==2.1.5
+torchcodec==0.17.0
+timm==1.0.31
+numpy==2.4.6
+Pillow==13.0.0

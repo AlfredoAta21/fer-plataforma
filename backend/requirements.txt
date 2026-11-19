@@ -1,0 +1,4 @@
+fastapi==0.163.1
+sqlmodel==0.0.50
+uvicorn==0.54.0
+Pillow==13.0.0

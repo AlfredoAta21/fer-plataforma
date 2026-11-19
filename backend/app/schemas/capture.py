@@ -1,0 +1,57 @@
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, StrictBool, StringConstraints
+
+
+class SessionCreate(BaseModel):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True,
+                                           pattern=r"^[A-Za-z0-9_-]{3,32}$")]
+    consent: StrictBool
+    consent_version: Literal["piloto-2026-11-16", "piloto-2026-11-16-r2"]
+
+
+class SessionRead(BaseModel):
+    id: int
+    started_at: datetime
+    ended_at: datetime | None = None
+
+
+class SessionFinish(BaseModel):
+    skipped_samples: int = Field(ge=0, le=1_000_000)
+    unconfirmed_samples: int = Field(ge=0, le=1_000_000)
+
+
+class WorkerReadiness(BaseModel):
+    tool: str
+    status: Literal["ready", "error"]
+    setup_ms: float | None = None
+    detail: str | None = None
+
+
+class PredictionRead(BaseModel):
+    tool: str
+    model: str
+    status: str
+    face_count: int | None
+    predicted_emotion: str | None
+    original_scores: dict[str, float] | None
+    inference_ms: float | None
+    timings: dict[str, float] | None
+    input_transforms: list[str]
+    error_detail: str | None
+
+
+class FrameRead(BaseModel):
+    frame_id: str
+    session_id: int
+    presentation_id: int | None
+    captured_at: datetime
+    sha256: str
+    width: int | None
+    height: int | None
+    status: str
+    capture_ms: float | None
+    receive_ms: float | None
+    persistence_ms: float | None = None
+    predictions: list[PredictionRead]

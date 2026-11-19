@@ -1,0 +1,361 @@
+/* Reglas de las cuatro pantallas iniciales del prototipo Estudio FER. */
+
+:root {
+  --primary: #2C394A;
+  --bg: #F5F7F9;
+  --surface: #FFFFFF;
+  --ink: #2C394A;
+  --muted: #526276;
+  --line: #CDD8E2;
+  --soft: #E6EDF3;
+  --accent: #506987;
+  --secondary: #97ADC3;
+  --radius: 20px;
+  --shadow: 0 8px 32px #2C394A0D;
+}
+
+body {
+  background: var(--bg);
+}
+
+.topbar {
+  height: 92px;
+  background: var(--surface);
+  border-bottom-color: var(--line);
+}
+
+.brand, .topbar strong, .notice strong, .btn-text {
+  color: var(--ink);
+}
+
+.brand img {
+  width: 44px;
+  height: 44px;
+}
+
+.brand strong {
+  font-size: 17px;
+  letter-spacing: -.5px;
+}
+
+.brand small {
+  font-size: 11px;
+}
+
+.prototype-badge {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--primary);
+  border-radius: 100px;
+  padding: 7px 12px;
+}
+
+.prototype-badge i {
+  background: var(--primary);
+}
+
+.topbar-divider, .header-context, .section-label, .step-counter, .actions .hint, .footer, .small-icon {
+  color: var(--muted);
+}
+
+main {
+  max-width: 1160px;
+  padding: 44px 48px 40px;
+}
+
+.page-top {
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.eyebrow:before {
+  width: 24px;
+  background: var(--primary);
+}
+
+.step-counter {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+  border-radius: 100px;
+  letter-spacing: .6px;
+}
+
+h1 {
+  font-weight: 600;
+  letter-spacing: -1.2px;
+}
+
+h1.hero-title {
+  font-size: 39px;
+  line-height: 1.22;
+  max-width: 940px;
+}
+
+.subtitle {
+  font-size: 14px;
+  line-height: 1.85;
+  max-width: 790px;
+}
+
+.card {
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.welcome-card {
+  grid-template-columns: 1.2fr 1fr;
+  min-height: 320px;
+  margin-top: 30px;
+}
+
+.welcome-copy {
+  padding: 30px 34px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.feature {
+  gap: 15px;
+  margin: 22px 0;
+}
+
+.feature strong {
+  font-size: 13px;
+}
+
+.feature p {
+  font-size: 11px;
+  line-height: 1.8;
+  max-width: 340px;
+}
+
+.icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.visual-panel {
+  background: linear-gradient(145deg, var(--soft), var(--bg));
+}
+
+.face-study {
+  width: 216px;
+  height: 216px;
+  background-image: linear-gradient(#50698718 1px,transparent 1px),linear-gradient(90deg,#50698718 1px,transparent 1px);
+}
+
+.face-study svg, .face-study svg path {
+  stroke: var(--primary);
+}
+
+.face-study svg g {
+  fill: var(--primary);
+}
+
+.scan-corner {
+  border-color: var(--secondary);
+}
+
+.visual-caption {
+  color: var(--primary);
+  font-size: 9px;
+  letter-spacing: 1.4px;
+}
+
+.notice {
+  background: #E6EDF3;
+  border-color: #CDD8E2;
+  color: var(--muted);
+  font-size: 11px;
+  border-radius: 12px;
+  padding: 15px 18px;
+}
+
+.small-icon {
+  border-color: var(--muted);
+}
+
+.actions {
+  margin-top: 28px;
+}
+
+.actions .hint {
+  font-size: 11px;
+}
+
+.btn {
+  min-height: 46px;
+  border-radius: 10px;
+  font-size: 12px;
+  padding: 12px 23px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 3px 8px #50698724;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.footer {
+  font-size: 10px;
+}
+
+.consent-decision, .participant-code-block, .preparation-preview {
+  background: var(--soft);
+}
+
+.consent-choice {
+  border-color: var(--line);
+}
+
+.participant-assigned {
+  color: var(--primary);
+  background: var(--soft);
+  border-color: var(--line);
+}
+
+.registration-card {
+  box-shadow: var(--shadow);
+}
+
+.field input, .field select, .registration-card .field input, .participant-card .field select {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+}
+
+.field select:disabled {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.registration-card .field input[aria-invalid="true"], .participant-card .field select[aria-invalid="true"] {
+  border-color: #a33b3b;
+}
+
+.preparation-camera {
+  box-shadow: var(--shadow);
+}
+
+.preparation-camera-status.has-error {
+  color: #a33b3b;
+}
+
+input[type=checkbox] {
+  accent-color: var(--accent);
+}
+
+@media (min-width:1500px) {
+  main {
+    max-width: 1160px;
+    padding: 44px 48px 40px;
+  }
+}
+
+@media (max-width:800px) {
+  .topbar {
+    height: 80px;
+    padding: 0 22px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .brand strong {
+    font-size: 14px;
+  }
+  .brand small {
+    font-size: 9px;
+  }
+  .prototype-badge {
+    font-size: 9px;
+    padding: 5px 9px;
+  }
+  main {
+    padding: 28px 22px;
+  }
+  h1.hero-title {
+    font-size: 29px;
+    line-height: 1.27;
+    letter-spacing: -.9px;
+  }
+  .subtitle {
+    font-size: 13px;
+  }
+  .page-top {
+    margin-bottom: 24px;
+  }
+  .step-counter {
+    font-size: 9px;
+    padding: 4px 8px;
+  }
+  .welcome-card {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .welcome-copy {
+    padding: 24px;
+  }
+  .visual-panel {
+    min-height: 250px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .face-study {
+    width: 175px;
+    height: 175px;
+  }
+  .face-study svg {
+    width: 130px;
+    height: 155px;
+  }
+  .feature strong {
+    font-size: 12px;
+  }
+  .feature p {
+    font-size: 11px;
+  }
+  .notice {
+    font-size: 10px;
+  }
+  .actions .hint {
+    font-size: 10px;
+  }
+  .footer {
+    font-size: 9px;
+  }
+}
