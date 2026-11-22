@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { mkdir, readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { after, before, test } from 'node:test'
 
 const require = createRequire(new URL('../frontend/package.json', import.meta.url))
@@ -106,7 +108,7 @@ test('registers a code, prepares both real workers and keeps participant camera 
     await page.getByRole('button', { name: 'Verificar cámara' }).click()
     await page.getByText('Cámara lista', { exact: true }).waitFor()
     const openedAt = Date.now()
-    await page.getByRole('list', { name: 'Preparación de herramientas' }).getByText('Listo', { exact: true }).first().waitFor()
+    await page.getByRole('list', { name: 'Preparación de herramientas' }).getByText('Disponible', { exact: true }).first().waitFor()
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, 2300 - (Date.now() - openedAt))))
     assert.equal(uploads, 0)
     assert.equal(await page.getByText('Último frame_id').count(), 0)
@@ -164,6 +166,13 @@ test('samples a synthetic camera in the separate researcher panel and displays p
     await page.getByRole('button', { name: 'Registrar sesión', exact: true }).click()
     const study = await (await created).json()
     assert.equal(await page.evaluate(() => window.testCameraCalls), 0)
+    const initialized = page.waitForResponse((res) => res.url().endsWith(`/sessions/${study.id}/prepare`), { timeout: 55_000 })
+    await page.getByRole('button', { name: 'Preparar herramientas' }).click()
+    const warm = await (await initialized).json()
+    assert.ok(warm.every((worker) => worker.status === 'ready' && worker.setup_ms > 0 && worker.warmup_ms > 0))
+    await page.getByRole('list', { name: 'Preparación de herramientas' }).getByText('Disponible', { exact: true }).first().waitFor()
+    await page.getByLabel('Intervalo de muestreo', { exact: true }).selectOption('1000')
+    await page.getByLabel('Resolución máxima', { exact: true }).selectOption('320x240')
     const sent = page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes('/frames/'), { timeout: 50_000 })
     await page.getByRole('button', { name: 'Iniciar captura' }).click()
     const response = await sent
@@ -175,16 +184,123 @@ test('samples a synthetic camera in the separate researcher panel and displays p
     assert.ok(frame.capture_ms > 0)
     assert.deepEqual(frame.predictions.map(({ status }) => status), ['no_face', 'no_face'])
     await page.getByText(frame.frame_id, { exact: true }).waitFor()
+    assert.equal(response.request().headers()['x-sample-interval-ms'], '1000')
+    assert.equal(response.request().headers()['x-require-ready'], 'true')
+    assert.equal(frame.width, 320)
+    assert.equal(frame.height, 240)
     const results = page.getByRole('list', { name: 'Resultados de ambos workers' })
     assert.equal(await results.getByText('Sin rostro', { exact: true }).count(), 2)
-    for (const result of frame.predictions) await results.getByText(`${result.inference_ms.toFixed(1)} ms`, { exact: true }).waitFor()
+    for (const result of frame.predictions) await results.getByText(`${result.inference_ms.toFixed(1)} ms`, { exact: true }).first().waitFor()
     const persisted = await page.request.get(`${baseUrl}/api/sessions/${study.id}/frames/${frame.frame_id}`)
     assert.deepEqual((await persisted.json()).predictions, frame.predictions)
     await page.getByRole('button', { name: 'Detener captura' }).click()
     assert.equal(await cameraStopped(page), true)
+    assert.equal(await page.getByRole('heading', { name: 'Último fotograma procesado' }).count(), 0)
+    await page.getByRole('button', { name: 'Iniciar captura' }).click()
+    await page.getByText('Captura activa', { exact: true }).waitFor()
+    await page.evaluate(() => window.testCameraStream.getVideoTracks()[0].dispatchEvent(new Event('ended')))
+    await page.getByRole('alert').filter({ hasText: 'La cámara se desconectó.' }).waitFor()
+    assert.equal(await cameraStopped(page), true)
     const closed = page.waitForResponse((res) => res.url().endsWith(`/sessions/${study.id}/finish`))
     await page.getByRole('button', { name: 'Finalizar sesión' }).click()
     assert.ok((await (await closed).json()).ended_at)
+    await page.getByText('Sesión técnica cerrada.', { exact: true }).waitFor()
+  } finally {
+    await page.close()
+  }
+})
+
+test('releases a late camera permission after verification was cancelled', async () => {
+  const page = await browser.newPage()
+  try {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () => new Promise((resolve) => {
+        window.completeCameraPermission = () => {
+          const canvas = document.createElement('canvas')
+          canvas.width = canvas.height = 20
+          window.testCameraStream = canvas.captureStream()
+          resolve(window.testCameraStream)
+        }
+      })
+    })
+    await page.goto(baseUrl)
+    await goToIdentification(page)
+    await page.getByLabel('Código de participante', { exact: true }).fill(`TEST-LATE-${Date.now()}`)
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await page.getByRole('button', { name: 'Verificar cámara' }).click()
+    await page.getByRole('button', { name: 'Detener verificación' }).click()
+    await page.evaluate(() => window.completeCameraPermission())
+    await page.waitForFunction(() => window.testCameraStream.getTracks().every((track) => track.readyState === 'ended'))
+    assert.equal(await page.locator('video').evaluate((video) => video.srcObject), null)
+    const closed = page.waitForResponse((res) => res.url().endsWith('/finish'))
+    await page.getByRole('button', { name: 'Terminar preparación' }).click()
+    assert.ok((await (await closed).json()).ended_at)
+  } finally {
+    await page.close()
+  }
+})
+
+test('draws real detections over a separate synthetic snapshot and preserves its original hash', async () => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 1000 } })
+  try {
+    const face = await readFile(new URL('./fixtures/synthetic-face.png', import.meta.url))
+    await page.addInitScript((base64) => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + base64
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = 640
+        canvas.height = 480
+        const draw = canvas.getContext('2d')
+        draw.fillStyle = '#b9cdc0'
+        draw.fillRect(0, 0, 640, 480)
+        draw.drawImage(image, 192, 112)
+        window.testCameraStream = canvas.captureStream(10)
+        window.testCameraCanvas = canvas
+        return window.testCameraStream
+      }
+    }, face.toString('base64'))
+    await page.goto(`${baseUrl}/investigador`)
+    await page.getByLabel('Código de participante').fill(`SYNTH-${Date.now()}`)
+    await page.getByRole('checkbox').check()
+    await page.getByRole('button', { name: 'Registrar sesión', exact: true }).click()
+    assert.equal(await page.getByLabel('Intervalo de muestreo', { exact: true }).inputValue(), '2000')
+    assert.equal(await page.getByLabel('Resolución máxima', { exact: true }).inputValue(), '640x480')
+    const initialized = page.waitForResponse((response) => response.url().endsWith('/prepare'), { timeout: 55_000 })
+    await page.getByRole('button', { name: 'Preparar herramientas' }).click()
+    assert.ok((await (await initialized).json()).every((worker) => worker.status === 'ready'))
+    const sent = page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes('/frames/'))
+    await page.getByRole('button', { name: 'Iniciar captura' }).click()
+    const frame = await (await sent).json()
+    assert.deepEqual(frame.predictions.map((prediction) => prediction.face_count), [1, 1])
+    await page.getByRole('heading', { name: 'Último fotograma procesado' }).waitFor()
+    const boxes = page.locator('.snapshot-image svg rect')
+    assert.equal(await boxes.count(), 2)
+    for (const prediction of frame.predictions) {
+      const rect = page.locator(`.snapshot-image rect[data-tool="${prediction.tool}"]`)
+      assert.equal(Number(await rect.getAttribute('x')), prediction.regions[0].box[0])
+      assert.equal(Number(await rect.getAttribute('width')), prediction.regions[0].box[2])
+    }
+    const fingerprint = await page.locator('.snapshot-image img').evaluate(async (image) => {
+      const bytes = await (await fetch(image.src)).arrayBuffer()
+      const hash = await crypto.subtle.digest('SHA-256', bytes)
+      return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    })
+    assert.equal(fingerprint, frame.sha256)
+    await page.getByLabel('Mostrar cajas delimitadoras').uncheck()
+    assert.equal(await page.locator('.snapshot-image svg').count(), 0)
+    await page.getByLabel('Mostrar cajas delimitadoras').check()
+    const output = new URL('../docs/captura-deteccion-facial/', import.meta.url)
+    await mkdir(output, { recursive: true })
+    await page.evaluate(() => document.fonts.ready)
+    await page.screenshot({ path: fileURLToPath(new URL('panel-escritorio.png', output)), fullPage: true })
+    await page.setViewportSize({ width: 390, height: 844 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await page.screenshot({ path: fileURLToPath(new URL('panel-movil.png', output)), fullPage: true })
+    await page.getByRole('button', { name: 'Detener captura' }).click()
+    assert.equal(await cameraStopped(page), true)
+    await page.getByRole('button', { name: 'Finalizar sesión' }).click()
     await page.getByText('Sesión técnica cerrada.', { exact: true }).waitFor()
   } finally {
     await page.close()

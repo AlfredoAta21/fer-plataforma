@@ -1,4 +1,6 @@
 export const sampleIntervalMs = 2000
+export type CaptureConfig = { intervalMs: number; width: number; height: number }
+export const defaultCaptureConfig: CaptureConfig = { intervalMs: sampleIntervalMs, width: 640, height: 480 }
 export const consentVersion = 'piloto-2026-11-16-r2'
 
 export type StudySession = { id: number; started_at: string; ended_at: string | null }
@@ -6,6 +8,13 @@ export type FrameResult = {
   frame_id: string
   session_id: number
   sha256: string
+  captured_at: string
+  width: number
+  height: number
+  capture_ms: number | null
+  receive_ms: number | null
+  persistence_ms: number | null
+  roundtrip_ms?: number
   status: 'processing' | 'complete' | 'error' | 'dropped_busy'
   predictions: {
     tool: string
@@ -13,13 +22,24 @@ export type FrameResult = {
     face_count: number | null
     inference_ms: number | null
     error_detail: string | null
+    predicted_emotion: string | null
+    original_scores: Record<string, number> | null
+    regions: { box: [number, number, number, number]; crop: [number, number, number, number] | null; score: number }[] | null
+    timings: Record<string, number> | null
   }[]
 }
 export type WorkerReadiness = {
   tool: string
-  status: 'ready' | 'error'
+  status: 'uninitialized' | 'loading' | 'ready' | 'processing' | 'error'
   setup_ms: number | null
   detail: string | null
+  warmup_ms: number | null
+}
+
+export async function getWorkers() {
+  const response = await fetch('/api/workers', { cache: 'no-store', signal: AbortSignal.timeout(4000) })
+  if (!response.ok) throw new Error('No se pudo consultar el estado de las herramientas.')
+  return await response.json() as WorkerReadiness[]
 }
 
 async function request<T>(path: string, options: RequestInit): Promise<T> {
@@ -42,18 +62,25 @@ export function prepareWorkers(sessionId: number) {
   })
 }
 
-export function finishSession(sessionId: number, skipped: number, unconfirmed: number) {
+export function finishSession(sessionId: number, skipped: number, unconfirmed: number,
+  counters?: { selected: number; sent: number; received: number; pairs: number }) {
   return request<StudySession>(`/${sessionId}/finish`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ skipped_samples: skipped, unconfirmed_samples: unconfirmed }),
+    body: JSON.stringify({ skipped_samples: skipped, unconfirmed_samples: unconfirmed,
+      ...(counters && { selected_samples: counters.selected, sent_samples: counters.sent,
+        received_samples: counters.received, complete_pairs: counters.pairs }) }),
   })
 }
 
-export async function captureFrame(sessionId: number, video: HTMLVideoElement, canvas: HTMLCanvasElement) {
+export async function captureFrame(sessionId: number, video: HTMLVideoElement, canvas: HTMLCanvasElement,
+  options: { config: CaptureConfig; onSelected: (id: string) => void; onSent: (blob: Blob) => void } = {
+    config: defaultCaptureConfig, onSelected: () => {}, onSent: () => {},
+  }) {
   const started = performance.now()
   const frameId = crypto.randomUUID()
   const capturedAt = new Date().toISOString()
-  const scale = Math.min(1, 640 / video.videoWidth, 480 / video.videoHeight)
+  options.onSelected(frameId)
+  const scale = Math.min(1, options.config.width / video.videoWidth, options.config.height / video.videoHeight)
   canvas.width = Math.floor(video.videoWidth * scale)
   canvas.height = Math.floor(video.videoHeight * scale)
   const context = canvas.getContext('2d', { alpha: false })
@@ -68,12 +95,14 @@ export async function captureFrame(sessionId: number, video: HTMLVideoElement, c
     'Content-Type': 'image/png', 'X-Frame-Sha256': sha, 'X-Captured-At': capturedAt,
     'X-Frame-Width': String(canvas.width), 'X-Frame-Height': String(canvas.height),
     'X-Capture-Ms': String(performance.now() - started),
+    'X-Sample-Interval-Ms': String(options.config.intervalMs), 'X-Require-Ready': 'true',
   }
   const endpoint = `/${sessionId}/frames/${frameId}`
   // The canvas has already handed ownership of the immutable PNG to the request.
   canvas.width = canvas.height = 1
   let result: FrameResult
   try {
+    options.onSent(blob)
     result = await request<FrameResult>(endpoint, { method: 'PUT', headers, body: blob, signal: AbortSignal.timeout(60_000) })
   } catch (error) {
     result = await request<FrameResult>(endpoint, { method: 'GET', signal: AbortSignal.timeout(4000) }).catch(() => { throw error })
@@ -81,5 +110,14 @@ export async function captureFrame(sessionId: number, video: HTMLVideoElement, c
   if (result.session_id !== sessionId || result.frame_id !== frameId || result.sha256 !== sha) {
     throw new Error('El servidor no confirmó la identidad del fotograma.')
   }
-  return result
+  // A recovered receipt may still be processing. Wait for the terminal paired result.
+  const deadline = performance.now() + 50_000
+  while (result.status === 'processing' && performance.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    result = await request<FrameResult>(endpoint, { method: 'GET', signal: AbortSignal.timeout(4000) })
+    if (result.frame_id !== frameId || result.sha256 !== sha || result.session_id !== sessionId) {
+      throw new Error('El servidor no confirmó la identidad del fotograma.')
+    }
+  }
+  return { ...result, roundtrip_ms: performance.now() - started }
 }

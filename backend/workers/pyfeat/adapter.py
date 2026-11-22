@@ -48,12 +48,24 @@ def prepare_frame(frame: SharedFrame, detector):
 
     def predict() -> PredictionResult:
         stages = {}
+        regions = []
 
         def timed(name, operation):
             def measure(*args, **kwargs):
                 started = perf_counter()
                 result = operation(*args, **kwargs)
                 stages[name] = (perf_counter() - started) * 1000
+                if name == "detection_ms":
+                    for box, crop, score in zip(
+                        result[0]["boxes"].cpu().tolist(), result[0]["new_boxes"].cpu().tolist(),
+                        result[0]["scores"].cpu().tolist(), strict=True,
+                    ):
+                        if all(isfinite(value) for value in box):
+                            regions.append({
+                                "box": [box[0], box[1], box[2] - box[0], box[3] - box[1]],
+                                "crop": [crop[0], crop[1], crop[2] - crop[0], crop[3] - crop[1]],
+                                "score": float(score),
+                            })
                 return result
             return measure
 
@@ -69,14 +81,14 @@ def prepare_frame(frame: SharedFrame, detector):
         if count != 1:
             return PredictionResult(
                 "no_face" if count == 0 else "multiple_faces", face_count=count,
-                inference_ms=elapsed, decode_ms=decode_ms, **stages,
+                inference_ms=elapsed, decode_ms=decode_ms, regions=regions, **stages,
             )
         scores = {label: float(score) for label, score in faces.emotions.loc[detected].iloc[0].items()}
         if not scores or not all(isfinite(score) for score in scores.values()):
             raise ValueError("Py-Feat no devolvió un vector válido de puntuaciones")
         return PredictionResult(
             "ok", face_count=count, predicted_emotion=max(scores, key=scores.__getitem__),
-            original_scores=scores, inference_ms=elapsed, decode_ms=decode_ms, **stages,
+            original_scores=scores, inference_ms=elapsed, decode_ms=decode_ms, regions=regions, **stages,
         )
 
     return predict

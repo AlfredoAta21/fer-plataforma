@@ -26,6 +26,8 @@ Abre [Estudio FER](http://127.0.0.1:5173/), pulsa **Comenzar**, lee el consentim
 
 El [panel técnico](http://127.0.0.1:5173/investigador) se abre por su URL en el equipo local. Registra una sesión técnica con consentimiento y pulsa **Iniciar captura** para enviar un fotograma cada dos segundos al coordinador. Para probar la inferencia, primero instala los entornos y pesos descritos más abajo. Vite redirige `/api` al puerto `8000`. También están disponibles la [API de salud](http://127.0.0.1:8000/api/health) y [Swagger local](http://127.0.0.1:8000/docs).
 
+Antes de iniciar la captura técnica, pulsa **Preparar herramientas** y espera **Disponible** en ambas. El sistema carga y calienta los modelos con píxeles generados y registra por separado esos tiempos. El panel permite variar el intervalo y la resolución máxima dentro de esta prueba; la configuración inicial sigue en 2 s y 640 × 480. Las cajas se dibujan sobre una copia visual en memoria del último PNG procesado.
+
 El backend crea `data/study.sqlite3` al iniciar. `FER_DB_PATH` permite elegir una ubicación distinta. Antes de incorporar datos de participantes, configura una ruta absoluta fuera del árbol del proyecto. Al abrir una base de la primera etapa, se migra la relación de los fotogramas a sesiones y se conservan sus presentaciones y resultados. Ejecuta una sola instancia de FastAPI. Ambos servidores escuchan en la interfaz local.
 
 ## Pruebas
@@ -88,13 +90,21 @@ Ejecuta la prueba histórica del clasificador sobre la ilustración y la prueba 
 .\.venv-backend\Scripts\python.exe -m tests.stage2_probe
 ```
 
+Para medir las cinco frecuencias de 0,5 a 3 segundos, con ensayos breves y sostenidos y monitor de CPU/RAM, usa el siguiente comando. Este recorrido completo requiere aproximadamente seis minutos más la inicialización.
+
+```powershell
+.\.venv-backend\Scripts\python.exe -m tests.capture_benchmark --output data\captura-benchmark.json
+```
+
+El [informe TS-2.8 y TS-2.9](docs/captura-deteccion-facial.md) contiene las mediciones del 21 de noviembre, las capturas de interfaz y el procedimiento manual con pruebas de 30 segundos y diez minutos. Esa guía utiliza la webcam física exclusivamente cuando el usuario solicita su activación.
+
 Ambos comandos imprimen JSON. La segunda prueba genera composiciones de 640 × 480 con cero, uno y dos rostros sintéticos, mide el procesamiento pareado y comprueba la admisión bajo carga. Si falta algún peso durante una sesión, la API registra un error para su herramienta. La pantalla de bienvenida y el registro de sesiones funcionan sin cargar modelos.
 
 ## Control de versiones y archivos locales
 
 El código de `backend/`, `frontend/` y `tests/`, los manifiestos de dependencias y sus versiones, las instrucciones y la documentación técnica se versionan con Git. `data/.gitkeep` conserva la carpeta de datos vacía al clonar. Los entornos virtuales, dependencias instaladas, compilaciones, bases de datos, registros, temporales, credenciales, respaldos y pesos descargados quedan excluidos mediante `.gitignore`.
 
-Los medios se ignoran por defecto. Las únicas excepciones actuales son `tests/fixtures/synthetic-face.png` (ilustración sintética) y las ocho comparativas de `docs/capturas-actividades-2.7-2.9/` (interfaces con cámara apagada y datos de demostración). Se revisaron su contenido visible y sus metadatos antes del primer commit. Los JSON de diagnóstico conservados en `docs/` corresponden a pruebas sintéticas; no deben sustituirse por resultados de participantes reales.
+Los medios se ignoran por defecto. Las excepciones revisadas son `tests/fixtures/synthetic-face.png` (ilustración sintética), las ocho comparativas de `docs/capturas-actividades-2.7-2.9/` y las dos capturas de `docs/captura-deteccion-facial/` con una fuente de vídeo sintética. Los JSON de diagnóstico conservados en `docs/` corresponden a pruebas sintéticas; no deben sustituirse por resultados de participantes reales.
 
 La referencia original en `design-reference/` permanece local. Los recursos activos de `frontend/public/estudio-fer/` incluyen el logotipo y favicon SVG de Estudio FER y las fuentes Inter con su licencia SIL Open Font License. Antes de incorporar otro recurso visual, revisa su procedencia, licencia, contenido y metadatos.
 
@@ -108,6 +118,6 @@ Un commit registra una versión local. El envío a GitHub requiere una acción p
 - `backend/app/` contiene la API REST, SQLite, la validación de la entrada y el coordinador de inferencia.
 - `backend/workers/` contiene los adaptadores FER locales. Cada uno corre con su propio Python y mantiene el modelo cargado para las siguientes solicitudes.
 - `data/` contiene archivos locales ignorados por Git. `tests/` contiene las pruebas y la imagen sintética.
-- [AGENTS.md](AGENTS.md) define las reglas de trabajo. El [diagnóstico inicial](docs/diagnostico.md) resume la primera etapa. El [diagnóstico de captura](docs/captura-etapa-2.md) describe el piloto de inferencia. La [adaptación 2.7–2.9](docs/adaptacion-actividades-2.7-2.9.md) reúne las comparativas visuales y el alcance actual.
+- [AGENTS.md](AGENTS.md) define las reglas de trabajo. El [diagnóstico inicial](docs/diagnostico.md) y el [diagnóstico de captura](docs/captura-etapa-2.md) conservan las mediciones anteriores. La [adaptación visual](docs/adaptacion-actividades-2.7-2.9.md) reúne las comparativas del prototipo. El [incremento de captura y detección](docs/captura-deteccion-facial.md) documenta el estado actual.
 
 La captura del panel técnico selecciona como máximo un fotograma cada 2 segundos y usa una sola solicitud en curso por pestaña. El coordinador admite un fotograma por vez y ejecuta las dos inferencias en paralelo. SQLite conserva consentimiento, metadatos, estados y puntuaciones. Los PNG y los recortes permanecen en memoria durante el procesamiento. Si una presentación ya existe, la API permite asociarla al fotograma solo cuando pertenece a su sesión.

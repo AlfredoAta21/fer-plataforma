@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { prepareWorkers } from './captureApi'
+import { getWorkers, prepareWorkers } from './captureApi'
 import type { WorkerReadiness } from './captureApi'
 import type { useCamera } from './useCamera'
 
@@ -42,12 +42,33 @@ export function CameraCard({
   )
 }
 
-export function PreparationChecks({ sessionId, detailed = false }: { sessionId: number; detailed?: boolean }) {
+export function PreparationChecks({ sessionId, detailed = false, disabled = false, onReadyChange }: {
+  sessionId: number; detailed?: boolean; disabled?: boolean; onReadyChange?: (ready: boolean) => void
+}) {
   const [connection, setConnection] = useState<'checking' | 'online' | 'offline'>('checking')
   const [attempt, setAttempt] = useState(0)
   const [preparing, setPreparing] = useState(false)
   const [workers, setWorkers] = useState<WorkerReadiness[]>([])
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    let timer: number
+    async function poll() {
+      try {
+        const current = await getWorkers()
+        if (!active) return
+        setWorkers(current)
+        onReadyChange?.(current.length === 2 && current.every((worker) => worker.status === 'ready'))
+      } catch {
+        if (active) onReadyChange?.(false)
+      } finally {
+        if (active) timer = window.setTimeout(poll, 1000)
+      }
+    }
+    void poll()
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [onReadyChange])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -71,8 +92,11 @@ export function PreparationChecks({ sessionId, detailed = false }: { sessionId: 
     setPreparing(true)
     setError('')
     setWorkers([])
+    onReadyChange?.(false)
     try {
-      setWorkers(await prepareWorkers(sessionId))
+      const prepared = await prepareWorkers(sessionId)
+      setWorkers(prepared)
+      onReadyChange?.(prepared.length === 2 && prepared.every((worker) => worker.status === 'ready'))
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'La preparación no se pudo completar.')
     } finally {
@@ -87,15 +111,18 @@ export function PreparationChecks({ sessionId, detailed = false }: { sessionId: 
       <ul className="worker-readiness" aria-label="Preparación de herramientas" aria-live="polite">
         {['Py-Feat', 'EmotiEffLib'].map((name) => {
           const worker = workers.find((item) => item.tool === name)
-          const label = preparing ? 'Preparando…' : worker?.status === 'ready' ? 'Listo' : worker?.status === 'error' ? 'Error' : 'Sin preparar'
-          return <li key={name}><strong>{name}</strong> <span>{label}</span>{detailed && worker?.detail && <p>{worker.detail}</p>}</li>
+          const labels = { uninitialized: 'Sin inicializar', loading: 'Cargando', ready: 'Disponible', processing: 'Procesando', error: 'Error' }
+          const label = preparing && !worker ? 'Cargando' : labels[worker?.status ?? 'uninitialized']
+          return <li key={name}><strong>{name}</strong> <span>{label}</span>
+            {detailed && worker?.setup_ms != null && <p>Inicialización {worker.setup_ms.toFixed(0)} ms · Calentamiento {worker.warmup_ms?.toFixed(0) ?? '—'} ms</p>}
+            {detailed && worker?.detail && <p>{worker.detail}</p>}</li>
         })}
       </ul>
       {error && <p className="registration-error" role="alert">{error}</p>}
       {workers.some((worker) => worker.status === 'error') &&
         <p className="registration-error" role="alert">Una herramienta no pudo prepararse. Informa al investigador.</p>}
       <div className="inline-controls">
-        <button className="btn btn-secondary" type="button" disabled={connection !== 'online' || preparing}
+        <button className="btn btn-secondary" type="button" disabled={connection !== 'online' || preparing || disabled}
           onClick={prepare}>{preparing ? 'Preparando herramientas…' : 'Preparar herramientas'}</button>
         <button className="btn btn-text" type="button" disabled={connection === 'checking'} onClick={() => {
           setConnection('checking')

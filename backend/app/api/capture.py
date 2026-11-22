@@ -11,7 +11,7 @@ from sqlalchemy.dialects.sqlite import insert
 from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 
-from backend.app.models import Frame, Participant, Prediction, Presentation, StudySession, utc_now
+from backend.app.models import Frame, Participant, Prediction, Presentation, StudySession, WorkerPreparation, utc_now
 from backend.app.schemas.capture import (
     FrameRead, PredictionRead, SessionCreate, SessionFinish, SessionRead, WorkerReadiness,
 )
@@ -49,7 +49,7 @@ def create_session(payload: SessionCreate, request: Request) -> SessionRead:
 def finish_session(session_id: int, payload: SessionFinish, request: Request) -> SessionRead:
     with Session(request.app.state.engine) as db:
         db.execute(update(StudySession).where(StudySession.id == session_id, StudySession.ended_at.is_(None))
-                   .values(ended_at=utc_now(), **payload.model_dump()))
+                   .values(ended_at=utc_now(), **payload.model_dump(exclude_none=True)))
         study = db.get(StudySession, session_id)
         if study is None:
             raise HTTPException(404, "Sesión no encontrada.")
@@ -70,7 +70,14 @@ def prepare_workers(session_id: int, request: Request) -> list[dict]:
                 raise HTTPException(404, "Sesión no encontrada.")
             if study.ended_at or not study.consented_at or not study.consent_version:
                 raise HTTPException(409, "La sesión debe estar activa y contar con consentimiento.")
-        return coordinator.prepare()
+        results = coordinator.prepare()
+        with Session(request.app.state.engine) as db:
+            for result in results:
+                db.add(WorkerPreparation(session_id=session_id, tool=result["tool"], status=result["status"],
+                                         setup_ms=result.get("setup_ms"), warmup_ms=result.get("warmup_ms"),
+                                         detail=result.get("detail")))
+            db.commit()
+        return results
     finally:
         coordinator.slot.release()
 
@@ -82,6 +89,7 @@ def frame_read(db: Session, frame: Frame) -> FrameRead:
         frame_id=frame.id, session_id=frame.session_id, presentation_id=frame.presentation_id,
         captured_at=frame.captured_at, sha256=frame.sha256, width=frame.width, height=frame.height,
         status=frame.status, capture_ms=frame.capture_ms, receive_ms=frame.receive_ms,
+        sample_interval_ms=frame.sample_interval_ms,
         predictions=[PredictionRead.model_validate(item, from_attributes=True) for item in predictions],
     )
 
@@ -105,7 +113,7 @@ def record_frame(request: Request, frame: Frame, original: SharedFrame) -> Frame
             db.connection().exec_driver_sql("BEGIN IMMEDIATE")
             previous = db.get(Frame, frame.id)
             if previous is not None:
-                fields = ("session_id", "presentation_id", "sha256", "captured_at", "width", "height")
+                fields = ("session_id", "presentation_id", "sha256", "captured_at", "width", "height", "sample_interval_ms")
                 if any(getattr(previous, field) != getattr(frame, field) for field in fields):
                     raise HTTPException(409, "El identificador ya corresponde a otro fotograma.")
                 return frame_read(db, previous)
@@ -149,6 +157,7 @@ def record_frame(request: Request, frame: Frame, original: SharedFrame) -> Frame
                 prediction.error_detail = result.get("detail")
                 prediction.processed_at = utc_now()
                 prediction.timings = {name: result[name] for name in TIMINGS if result.get(name) is not None}
+                prediction.regions = result.get("regions")
                 if prediction.status == "ok":
                     prediction.predicted_emotion = result.get("predicted_emotion")
                     prediction.original_scores = result.get("original_scores")
@@ -172,7 +181,11 @@ async def upload_frame(
     x_frame_height: Annotated[int, Header(gt=0, le=1080)],
     x_capture_ms: Annotated[float | None, Header(ge=0, le=60_000)] = None,
     x_presentation_id: Annotated[int | None, Header(gt=0)] = None,
+    x_sample_interval_ms: Annotated[int | None, Header(ge=500, le=10_000)] = None,
+    x_require_ready: Annotated[bool, Header()] = False,
 ) -> FrameRead:
+    if x_require_ready and any(item["status"] not in ("ready", "processing") for item in request.app.state.coordinator.snapshot()):
+        raise HTTPException(409, "Prepara y calienta ambos modelos antes de capturar.")
     if request.headers.get("content-type") != "image/png":
         raise HTTPException(415, "Envía el fotograma como image/png.")
     if x_captured_at.utcoffset() is None:
@@ -201,5 +214,6 @@ async def upload_frame(
         captured_at=timestamp, sha256=original.sha256,
         width=x_frame_width, height=x_frame_height, capture_ms=x_capture_ms,
         receive_ms=(perf_counter() - start) * 1000,
+        sample_interval_ms=x_sample_interval_ms,
     )
     return await run_in_threadpool(record_frame, request, frame, original)

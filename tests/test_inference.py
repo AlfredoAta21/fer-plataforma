@@ -1,6 +1,9 @@
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from types import SimpleNamespace
 
 from backend.app.services.frames import SharedFrame
 from backend.app.services.inference import Worker
@@ -24,7 +27,35 @@ def test_worker_recovers_after_process_exits(monkeypatch):
     try:
         failed = worker.predict(frame, packet)
         assert failed["status"] == "error" and worker.process is None
+        assert worker.snapshot()["status"] == "error"
         recovered = worker.predict(frame, packet)
         assert recovered["status"] == "no_face" and recovered["frame_id"] == frame.frame_id
     finally:
         worker.close()
+
+
+def test_worker_exposes_loading_and_separate_warmup_timings(monkeypatch):
+    worker = Worker("pyfeat")
+    assert worker.snapshot()["status"] == "uninitialized"
+    entered, finish = Event(), Event()
+
+    def exchange(packet):
+        assert json.loads(packet)["operation"] == "prepare"
+        entered.set()
+        finish.wait(5)
+        return {"operation": "prepare", "status": "ready", "setup_ms": 20.0, "warmup_ms": 5.0}
+
+    monkeypatch.setattr(worker, "exchange", exchange)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(worker.prepare)
+        try:
+            assert entered.wait(5)
+            assert worker.snapshot()["status"] == "loading"
+            worker.process = SimpleNamespace(poll=lambda: None)
+        finally:
+            finish.set()
+        result = pending.result()
+    assert (result["setup_ms"], result["warmup_ms"]) == (20., 5.)
+    assert worker.snapshot()["status"] == "ready"
+    worker.process = None
+    assert worker.snapshot()["status"] == "error"

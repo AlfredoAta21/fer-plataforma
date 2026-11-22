@@ -64,21 +64,26 @@ def prepare_frame(frame: SharedFrame, recognizer, detector=None):
         crop = rgb
         count = None
         detection_ms = None
+        regions = []
         if detector is not None:
             height, width = rgb.shape[:2]
             detector.setInputSize((width, height))
             _, faces = detector.detect(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
             count = len(faces) if faces is not None else 0
             detection_ms = (perf_counter() - start) * 1000
+            if faces is not None:
+                regions = [{"box": list(map(float, face[:4])), "crop": None, "score": float(face[14])}
+                           for face in faces]
             if count != 1:
                 return PredictionResult(
                     "no_face" if count == 0 else "multiple_faces", face_count=count,
-                    inference_ms=detection_ms, detection_ms=detection_ms, decode_ms=decode_ms,
+                    inference_ms=detection_ms, detection_ms=detection_ms, decode_ms=decode_ms, regions=regions,
                 )
             x, y, box_width, box_height = map(float, faces[0, :4])
             side = ceil(max(box_width, box_height) * 1.2)
             left = floor(x + (box_width - side) / 2)
             top = floor(y + (box_height - side) / 2)
+            regions[0]["crop"] = [left, top, side, side]
             crop = np.asarray(Image.fromarray(rgb).crop((left, top, left + side, top + side)))
 
         classification_start = perf_counter()
@@ -93,7 +98,7 @@ def prepare_frame(frame: SharedFrame, recognizer, detector=None):
         return PredictionResult(
             "ok", face_count=count, predicted_emotion=labels[0], original_scores=scores,
             inference_ms=(end - start) * 1000, detection_ms=detection_ms,
-            classification_ms=(end - classification_start) * 1000, decode_ms=decode_ms,
+            classification_ms=(end - classification_start) * 1000, decode_ms=decode_ms, regions=regions,
         )
 
     return predict

@@ -34,8 +34,11 @@ def migrate_capture_schema(engine: Engine) -> None:
         }
         additions = {
             "study_session": {"consent_version": "VARCHAR", "skipped_samples": "INTEGER NOT NULL DEFAULT 0",
-                              "unconfirmed_samples": "INTEGER NOT NULL DEFAULT 0"},
-            "prediction": {"error_detail": "VARCHAR", "timings": "JSON"},
+                              "unconfirmed_samples": "INTEGER NOT NULL DEFAULT 0",
+                              "selected_samples": "INTEGER", "sent_samples": "INTEGER",
+                              "received_samples": "INTEGER", "complete_pairs": "INTEGER"},
+            "prediction": {"error_detail": "VARCHAR", "timings": "JSON", "regions": "JSON"},
+            "frame": {"sample_interval_ms": "INTEGER"},
         }
         legacy = "session_id" not in columns["frame"]
         if not legacy and all(fields.keys() <= columns[table] for table, fields in additions.items()):
