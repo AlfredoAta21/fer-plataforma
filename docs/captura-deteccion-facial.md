@@ -87,9 +87,3 @@ Pasaron once pruebas de Python, seis de navegador, la compilación y `pip check`
 Las cajas visibles se compararon con las coordenadas reales de ambas respuestas y el SHA-256 del PNG visualizado coincidió con el de la entrada enviada. Activar y desactivar los dibujos modifica únicamente la superposición visual. Se comprobaron las cajas con una fuente de vídeo sintética de un rostro, incluyendo la vista móvil.
 
 Las capturas muestran la ilustración sintética y las respuestas reales de los modelos. [Panel en escritorio](captura-deteccion-facial/panel-escritorio.png) · [Panel en móvil](captura-deteccion-facial/panel-movil.png)
-
-## Límites y próximas verificaciones
-
-Las rotaciones y deformaciones de la ilustración permiten verificar entradas cambiantes. Una compresión horizontal es una aproximación geométrica para probar robustez, y la pose real requiere ensayos físicos autorizados. La latencia y el uso de CPU varían con la carga, temperatura y alimentación de la laptop. Las pruebas iniciales de 60 segundos por frecuencia complementan la toma prolongada manual de diez minutos.
-
-El perfil de Py-Feat incluye detección y una red multitarea con más salidas que las seis emociones del estudio. Las optimizaciones a evaluar son el número de hilos de CPU y la menor resolución dentro del panel técnico. Toda evaluación debe comprobar primero que mantiene los resultados sobre el mismo PNG. Se conservó el cálculo completo del modelo y sus parámetros en esta etapa.

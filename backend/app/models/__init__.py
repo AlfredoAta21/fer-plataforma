@@ -14,6 +14,20 @@ class Participant(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utc_now)
 
 
+class ParticipantCodeSequence(SQLModel, table=True):
+    __tablename__ = "participant_code_sequence"
+
+    id: int = Field(default=1, primary_key=True)
+    last_number: str
+
+
+class StudyInvitation(SQLModel, table=True):
+    __tablename__ = "study_invitation"
+
+    registration_id: str = Field(primary_key=True, max_length=36)
+    participant_id: int = Field(foreign_key="participant.id")
+
+
 class StudySession(SQLModel, table=True):
     __tablename__ = "study_session"
 
@@ -23,6 +37,9 @@ class StudySession(SQLModel, table=True):
     consented_at: datetime | None = None
     ended_at: datetime | None = None
     consent_version: str | None = None
+    registration_id: str | None = Field(default=None, max_length=36, index=True, unique=True)
+    age: int | None = None
+    gender: str | None = None
     skipped_samples: int = 0
     unconfirmed_samples: int = 0
     selected_samples: int | None = None

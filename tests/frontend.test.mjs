@@ -36,11 +36,11 @@ async function goToIdentification(page) {
   await page.getByRole('button', { name: 'Comenzar' }).click()
   await page.getByRole('checkbox', { name: /doy mi consentimiento/ }).check()
   await page.getByRole('button', { name: 'Aceptar y continuar' }).click()
-  await page.getByRole('heading', { name: /identifícate con tu código/ }).waitFor()
+  await page.getByRole('heading', { name: 'Información del participante' }).waitFor()
 }
 
-function nextSession(page) {
-  return page.waitForResponse((res) => new URL(res.url()).pathname === '/api/sessions' && res.request().method() === 'POST')
+function nextSession(page, path = '/api/sessions/registration') {
+  return page.waitForResponse((res) => new URL(res.url()).pathname === path && res.request().method() === 'POST')
 }
 
 test('shows the original brand and stage indicators and gates later screens on consent', async () => {
@@ -65,7 +65,30 @@ test('shows the original brand and stage indicators and gates later screens on c
   }
 })
 
-test('registers a code, prepares both real workers and keeps participant camera preview local', async () => {
+test('shows the historic consent and blank demographics when restoring an older registration', async () => {
+  const page = await browser.newPage()
+  try {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('fer.participant.registration', '98cd4640-2f36-4ba3-ba85-868bfed74aa4')
+    })
+    await page.route('**/api/sessions/registration', (route) => route.fulfill({ json: {
+      id: 42, code: 'LEGACY-TS27', age: null, gender: null, started_at: '2026-11-28T12:00:00Z', ended_at: null,
+    } }))
+    await page.goto(`${baseUrl}/#identificacion`)
+    const output = page.locator('output#participant-code')
+    await output.waitFor()
+    assert.equal(await output.textContent(), 'LEGACY-TS27')
+    assert.equal(await page.getByRole('spinbutton').inputValue(), '')
+    await page.getByText('Esta sesión anterior se registró sin edad.').waitFor()
+    await page.getByRole('button', { name: 'Volver' }).click()
+    await page.getByText(/Este equipo guarda tu código pseudónimo, tu aceptación/).waitFor()
+    assert.equal(await page.getByText(/Este equipo guarda tu código pseudónimo, tu edad/).count(), 0)
+  } finally {
+    await page.close()
+  }
+})
+
+test('registers demographics, prepares both real workers and keeps participant camera preview local', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   try {
     await observeCamera(page)
@@ -73,23 +96,26 @@ test('registers a code, prepares both real workers and keeps participant camera 
     let registrations = 0
     page.on('request', (req) => {
       if (req.method() === 'PUT' && req.url().includes('/frames/')) uploads += 1
-      if (req.method() === 'POST' && new URL(req.url()).pathname === '/api/sessions') registrations += 1
+      if (req.method() === 'POST' && new URL(req.url()).pathname === '/api/sessions/registration') registrations += 1
     })
     await page.route('**/api/health', (route) => route.fulfill({ status: 503 }))
     await page.goto(baseUrl)
     await goToIdentification(page)
-    const input = page.getByLabel('Código de participante', { exact: true })
-    await input.fill('a!')
+    const input = page.getByRole('spinbutton', { name: '¿Cuántos años tienes?' })
+    await input.fill('-1')
     await page.getByRole('button', { name: 'Continuar', exact: true }).click()
-    await page.getByRole('alert').filter({ hasText: /3 a 32/ }).waitFor()
+    await page.getByRole('alert').filter({ hasText: /edad entera entre 1 y 130/ }).waitFor()
     assert.equal(registrations, 0)
-    await input.fill(`TEST-${Date.now()}`)
+    await input.fill('34')
+    await page.getByRole('combobox', { name: /género/ }).selectOption('Otro')
     const created = nextSession(page)
     await page.getByRole('button', { name: 'Continuar', exact: true }).click()
     const creation = await created
     assert.equal(creation.status(), 201)
-    assert.equal(creation.request().postDataJSON().consent_version, 'piloto-2026-11-16-r2')
+    assert.equal(creation.request().postDataJSON().consent_version, 'piloto-2026-11-28-r2')
     const study = await creation.json()
+    assert.match(study.code, /^P-[0-9]{3,}$/)
+    assert.equal(study.gender, 'Otro')
     await page.getByText('ETAPA 04 / 08').waitFor()
     await page.getByText('Sistema no disponible').waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
@@ -120,7 +146,8 @@ test('registers a code, prepares both real workers and keeps participant camera 
     await page.getByRole('button', { name: 'Volver' }).click()
     await page.getByText('ETAPA 03 / 08').waitFor()
     assert.equal(await cameraStopped(page), true)
-    assert.equal(await page.locator('#participant-code').getAttribute('readonly'), '')
+    assert.equal(await page.locator('output#participant-code').textContent(), study.code)
+    assert.equal(await input.getAttribute('readonly'), '')
     await page.getByRole('button', { name: 'Continuar', exact: true }).click()
     await page.getByText('ETAPA 04 / 08').waitFor()
     assert.equal(registrations, 1)
@@ -128,6 +155,168 @@ test('registers a code, prepares both real workers and keeps participant camera 
     await page.getByRole('button', { name: 'Terminar preparación' }).click()
     assert.ok((await (await closed).json()).ended_at)
     await page.getByText('La sesión de prueba quedó cerrada.').waitFor()
+  } finally {
+    await page.close()
+  }
+})
+
+async function checkParticipantScreen(page, viewportName, filename) {
+  await page.evaluate(() => document.fonts.ready)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  if (process.env.FER_TS27_SCREENSHOTS === '1') {
+    const output = new URL(`../docs/capturas-modulo-encuesta-identificacion/${viewportName}/`, import.meta.url)
+    await mkdir(output, { recursive: true })
+    await page.screenshot({ path: fileURLToPath(new URL(`${filename}.png`, output)), fullPage: true })
+  }
+}
+
+for (const [name, width, height] of [['escritorio', 1366, 900], ['movil', 390, 844]]) {
+  test(`validates the four participant screens and withdrawal in ${name}`, async () => {
+    const page = await browser.newPage({ viewport: { width, height } })
+    try {
+      await observeCamera(page)
+      let registrations = 0
+      page.on('request', (request) => {
+        if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/sessions/registration') registrations += 1
+      })
+      await page.goto(baseUrl)
+      const start = page.getByRole('button', { name: 'Comenzar' })
+      await start.waitFor()
+      await checkParticipantScreen(page, name, '01-bienvenida')
+      await start.click()
+      const consent = page.getByRole('checkbox', { name: /doy mi consentimiento/ })
+      const consentNext = page.getByRole('button', { name: 'Aceptar y continuar' })
+      assert.equal(await consent.isChecked(), false)
+      assert.equal(await consentNext.isDisabled(), true)
+      await checkParticipantScreen(page, name, '02-consentimiento')
+      await consent.check()
+      await page.evaluate(() => { location.hash = 'identificacion' })
+      await page.waitForURL('**/#consentimiento')
+      await page.getByRole('button', { name: 'No participar', exact: true }).click()
+      await page.getByText('Elegiste no participar. No se inició una sesión.').waitFor()
+      assert.equal(registrations, 0)
+
+      await goToIdentification(page)
+      const age = page.getByRole('spinbutton', { name: '¿Cuántos años tienes?' })
+      const gender = page.getByRole('combobox', { name: /género/ })
+      const next = page.getByRole('button', { name: 'Continuar', exact: true })
+      assert.equal(await gender.inputValue(), '')
+      await page.getByText('Tu código se asignará automáticamente').waitFor()
+      assert.equal(await page.locator('input#participant-code').count(), 0)
+      assert.deepEqual(await gender.locator('option').allTextContents(), [
+        'Sin responder', 'Femenino', 'Masculino', 'No binario', 'Otro', 'Prefiero no responder',
+      ])
+      await next.click()
+      await page.getByText('Escribe tu edad para continuar.').waitFor()
+      for (const invalid of ['0', '-1', '18.5', '131']) {
+        await age.fill(invalid)
+        await next.click()
+        assert.equal(await age.getAttribute('aria-invalid'), 'true')
+      }
+      assert.equal(registrations, 0)
+      await age.fill('28')
+      await gender.selectOption('Otro')
+      assert.deepEqual(await page.locator('form input').evaluateAll((inputs) => inputs.map((input) => input.type)), ['number'])
+      await page.getByRole('button', { name: 'Volver' }).click()
+      assert.equal(await consent.isChecked(), true)
+      await consentNext.click()
+      assert.equal(await age.inputValue(), '28')
+      assert.equal(await gender.inputValue(), 'Otro')
+      await page.reload()
+      await consent.waitFor()
+      assert.equal(await consent.isChecked(), false)
+      await consent.check()
+      await consentNext.click()
+      assert.equal(await age.inputValue(), '')
+      assert.equal(await gender.inputValue(), '')
+      await age.fill('28')
+      const explicitGender = name === 'escritorio' ? 'Prefiero no responder' : ''
+      await gender.selectOption(explicitGender)
+      await checkParticipantScreen(page, name, '03-identificacion')
+      const created = nextSession(page)
+      await next.click()
+      const saved = await (await created).json()
+      assert.equal(saved.gender, explicitGender || null)
+      await page.getByText('Sesión registrada.', { exact: true }).waitFor()
+      await page.getByText('Sistema conectado', { exact: true }).waitFor()
+      assert.equal(await page.evaluate(() => window.testCameraCalls), 0)
+      await checkParticipantScreen(page, name, '04-preparacion')
+      await page.getByRole('button', { name: 'Volver' }).click()
+      assert.equal(await page.locator('output#participant-code').textContent(), saved.code)
+      assert.equal(await age.inputValue(), '28')
+      assert.equal(await gender.inputValue(), explicitGender)
+      await checkParticipantScreen(page, name, '05-identificacion-registrada')
+      await page.getByRole('button', { name: 'Volver' }).click()
+      assert.equal(await consent.isDisabled(), true)
+      const closed = page.waitForResponse((res) => res.url().endsWith(`/sessions/${saved.id}/finish`))
+      await page.getByRole('button', { name: 'Retirar consentimiento y salir' }).click()
+      assert.ok((await (await closed).json()).ended_at)
+      await page.getByText('Tu sesión se cerró.', { exact: true }).waitFor()
+      assert.equal(await page.evaluate(() => sessionStorage.length), 0)
+      assert.equal(registrations, 1)
+    } finally {
+      await page.close()
+    }
+  })
+}
+
+test('keeps the draft and reopens the same session after a lost save response and an interrupted lookup', async () => {
+  const page = await browser.newPage()
+  try {
+    await observeCamera(page)
+    await page.goto(baseUrl)
+    await goToIdentification(page)
+    const age = page.getByRole('spinbutton', { name: '¿Cuántos años tienes?' })
+    const gender = page.getByRole('combobox', { name: /género/ })
+    const next = page.getByRole('button', { name: 'Continuar', exact: true })
+    const attempts = []
+    let committed
+    await page.route('**/api/sessions/registration', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue()
+      attempts.push(route.request().postDataJSON())
+      if (attempts.length !== 1) return route.continue()
+      const response = await route.fetch()
+      committed = await response.json()
+      await route.abort()
+    })
+    await age.fill('43')
+    await gender.selectOption('No binario')
+    await page.locator('form').evaluate((form) => { form.requestSubmit(); form.requestSubmit() })
+    await page.getByText(/No se pudo confirmar el registro/).waitFor()
+    assert.equal(attempts.length, 1)
+    assert.equal(await age.inputValue(), '43')
+    assert.equal(await gender.inputValue(), 'No binario')
+    assert.equal(await page.evaluate(() => window.testCameraCalls), 0)
+    assert.deepEqual(await page.evaluate(() => Object.values(sessionStorage)), [attempts[0].registration_id])
+    assert.ok(committed.id)
+    const retried = nextSession(page)
+    await next.click()
+    assert.deepEqual(await (await retried).json(), committed)
+    assert.deepEqual(attempts[0], attempts[1])
+    await page.getByText('Sesión registrada.', { exact: true }).waitFor()
+
+    await page.route('**/api/sessions/registration', (route) => route.fulfill({ status: 503 }))
+    await page.reload()
+    await page.getByText(/No se pudo consultar el registro/).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Verificar cámara' }).count(), 0)
+    await page.unroute('**/api/sessions/registration')
+    await page.getByRole('button', { name: 'Reintentar consulta' }).click()
+    await page.getByText('Sesión registrada.', { exact: true }).waitFor()
+    await page.getByText(committed.code, { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Volver' }).click()
+    assert.equal(await page.locator('output#participant-code').textContent(), committed.code)
+    assert.equal(await age.inputValue(), '43')
+    assert.equal(await gender.inputValue(), 'No binario')
+    await next.click()
+    assert.equal(await page.evaluate(() => window.testCameraCalls), 0)
+    assert.equal(attempts.length, 2)
+    const closed = page.waitForResponse((res) => res.url().endsWith(`/sessions/${committed.id}/finish`))
+    await page.getByRole('button', { name: 'Terminar preparación' }).click()
+    assert.ok((await (await closed).json()).ended_at)
+    await page.reload()
+    await page.getByText('La sesión de prueba quedó cerrada.').waitFor()
+    await page.getByRole('button', { name: 'Volver al inicio' }).click()
+    await page.getByRole('button', { name: 'Comenzar' }).waitFor()
   } finally {
     await page.close()
   }
@@ -141,7 +330,7 @@ test('reports denied camera permission without leaving a capture active', async 
     })
     await page.goto(baseUrl)
     await goToIdentification(page)
-    await page.getByLabel('Código de participante', { exact: true }).fill(`TEST-${Date.now()}`)
+    await page.getByRole('spinbutton', { name: '¿Cuántos años tienes?' }).fill('30')
     await page.getByRole('button', { name: 'Continuar', exact: true }).click()
     await page.getByRole('button', { name: 'Verificar cámara' }).click()
     await page.getByRole('alert').filter({ hasText: 'El permiso de cámara fue denegado.' }).waitFor()
@@ -162,7 +351,7 @@ test('samples a synthetic camera in the separate researcher panel and displays p
     await page.getByRole('heading', { name: 'Panel técnico de pruebas' }).waitFor()
     await page.getByLabel('Código de participante').fill(`TEST-${Date.now()}`)
     await page.getByRole('checkbox', { name: /doy mi consentimiento/ }).check()
-    const created = nextSession(page)
+    const created = nextSession(page, '/api/sessions')
     await page.getByRole('button', { name: 'Registrar sesión', exact: true }).click()
     const study = await (await created).json()
     assert.equal(await page.evaluate(() => window.testCameraCalls), 0)
@@ -225,7 +414,7 @@ test('releases a late camera permission after verification was cancelled', async
     })
     await page.goto(baseUrl)
     await goToIdentification(page)
-    await page.getByLabel('Código de participante', { exact: true }).fill(`TEST-LATE-${Date.now()}`)
+    await page.getByRole('spinbutton', { name: '¿Cuántos años tienes?' }).fill('30')
     await page.getByRole('button', { name: 'Continuar', exact: true }).click()
     await page.getByRole('button', { name: 'Verificar cámara' }).click()
     await page.getByRole('button', { name: 'Detener verificación' }).click()

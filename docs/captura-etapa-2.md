@@ -1,6 +1,6 @@
 # Captura y evaluación FER · Etapa 2
 
-La [adaptación visual 2.7–2.9](adaptacion-actividades-2.7-2.9.md) separó la vista previa del participante de la captura e inferencia del panel técnico. Este informe conserva las medidas y el flujo de la etapa en que se obtuvieron.
+La [adaptación visual 2.7–2.9](https://github.com/AlfredoAta21/fer-plataforma/blob/b8d8b39e8056cd07be4584c50603c2e641863463/docs/adaptacion-actividades-2.7-2.9.md) separó la vista previa del participante de la captura e inferencia del panel técnico. Este informe conserva las medidas y el flujo de la etapa en que se obtuvieron.
 
 ## Sesión, consentimiento y captura
 

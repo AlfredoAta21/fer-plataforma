@@ -24,6 +24,15 @@ def open_database(path: Path) -> Engine:
 def create_tables(engine: Engine) -> None:
     SQLModel.metadata.create_all(engine)
     migrate_capture_schema(engine)
+    with engine.begin() as connection:
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+        columns = {column["name"] for column in inspect(connection).get_columns("study_session")}
+        for name, definition in {"registration_id": "VARCHAR(36)", "age": "INTEGER", "gender": "VARCHAR"}.items():
+            if name not in columns:
+                connection.exec_driver_sql(f"ALTER TABLE study_session ADD COLUMN {name} {definition}")
+        connection.exec_driver_sql(
+            "CREATE UNIQUE INDEX IF NOT EXISTS ix_study_session_registration_id ON study_session (registration_id)"
+        )
 
 
 def migrate_capture_schema(engine: Engine) -> None:

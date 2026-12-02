@@ -4,19 +4,24 @@ from time import perf_counter
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 from PIL import Image, UnidentifiedImageError
+from pydantic import UUID4
 from sqlalchemy import update
 from sqlalchemy.dialects.sqlite import insert
 from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 
-from backend.app.models import Frame, Participant, Prediction, Presentation, StudySession, WorkerPreparation, utc_now
+from backend.app.models import (
+    Frame, Participant, Prediction, Presentation, StudyInvitation, StudySession, WorkerPreparation, utc_now,
+)
 from backend.app.schemas.capture import (
-    FrameRead, PredictionRead, SessionCreate, SessionFinish, SessionRead, WorkerReadiness,
+    FrameRead, PredictionRead, RegistrationCreate, RegistrationRead, SessionCreate, SessionFinish,
+    SessionRead, WorkerReadiness,
 )
 from backend.app.services.frames import SharedFrame
 from backend.app.services.inference import TOOLS
+from backend.app.services.registration import PARTICIPANT_CODE, enrolled_participant, next_participant_code
 
 router = APIRouter(prefix="/api/sessions")
 MAX_PNG_BYTES = 4 * 1024 * 1024
@@ -28,21 +33,86 @@ def session_read(study: StudySession) -> SessionRead:
     return SessionRead(id=study.id, started_at=study.started_at, ended_at=study.ended_at)
 
 
+def registration_read(study: StudySession, code: str) -> RegistrationRead:
+    return RegistrationRead(**session_read(study).model_dump(), code=code, age=study.age, gender=study.gender)
+
+
 @router.post("", status_code=201)
 def create_session(payload: SessionCreate, request: Request) -> SessionRead:
     if not payload.consent:
         raise HTTPException(422, "Se requiere consentimiento explícito para iniciar la sesión.")
+    registration_id = str(payload.registration_id) if payload.registration_id else None
     with Session(request.app.state.engine) as db:
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        if registration_id:
+            previous = db.exec(select(StudySession).where(StudySession.registration_id == registration_id)).one_or_none()
+            if previous is not None:
+                participant = db.get(Participant, previous.participant_id)
+                if participant.code != payload.code or previous.consent_version != payload.consent_version:
+                    raise HTTPException(409, "Este intento ya registró una sesión con datos distintos. Recupera la sesión guardada.")
+                return session_read(previous)
+            if db.get(StudyInvitation, registration_id) is not None:
+                raise HTTPException(409, "Este identificador corresponde a una invitación del estudio.")
+        if payload.consent_version == "piloto-2026-11-28":
+            raise HTTPException(422, "Usa el formulario actualizado para registrar un participante del estudio.")
+        if PARTICIPANT_CODE.fullmatch(payload.code) or enrolled_participant(db, payload.code) is not None:
+            raise HTTPException(422, "Usa un código técnico como TEST-001. Este código está reservado al estudio.")
         db.execute(insert(Participant).values(code=payload.code).on_conflict_do_nothing(index_elements=["code"]))
         participant_id = db.exec(select(Participant.id).where(Participant.code == payload.code)).one()
         now = utc_now()
         study = StudySession(participant_id=participant_id, started_at=now,
-                             consented_at=now, consent_version=payload.consent_version)
+                             consented_at=now, consent_version=payload.consent_version, registration_id=registration_id)
         db.add(study)
         db.flush()
         result = session_read(study)
         db.commit()
     return result
+
+
+@router.post("/registration", status_code=201)
+def register_participant(payload: RegistrationCreate, request: Request, response: Response) -> RegistrationRead:
+    if not payload.consent:
+        raise HTTPException(422, "Se requiere consentimiento explícito para iniciar la sesión.")
+    response.headers["Cache-Control"] = "no-store"
+    registration_id = str(payload.registration_id)
+    with Session(request.app.state.engine) as db:
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        previous = db.exec(select(StudySession).where(StudySession.registration_id == registration_id)).one_or_none()
+        if previous is not None:
+            if (previous.age, previous.gender, previous.consent_version) != (payload.age, payload.gender, payload.consent_version):
+                raise HTTPException(409, "Este intento ya registró una sesión con otras respuestas. Recupera la sesión guardada.")
+            return registration_read(previous, db.get(Participant, previous.participant_id).code)
+
+        invitation = db.get(StudyInvitation, registration_id)
+        if invitation is None:
+            participant = Participant(code=next_participant_code(db))
+            db.add(participant)
+            db.flush()
+        else:
+            participant = db.get(Participant, invitation.participant_id)
+            db.delete(invitation)
+        now = utc_now()
+        study = StudySession(participant_id=participant.id, started_at=now, consented_at=now,
+                             consent_version=payload.consent_version, registration_id=registration_id,
+                             age=payload.age, gender=payload.gender)
+        db.add(study)
+        db.flush()
+        result = registration_read(study, participant.code)
+        db.commit()
+    return result
+
+
+@router.get("/registration")
+def get_registration(registration_id: Annotated[UUID4, Header(alias="X-Registration-Id")],
+                     request: Request, response: Response) -> RegistrationRead:
+    response.headers["Cache-Control"] = "no-store"
+    with Session(request.app.state.engine) as db:
+        row = db.exec(select(StudySession, Participant.code).join(Participant)
+                      .where(StudySession.registration_id == str(registration_id))).one_or_none()
+        if row is None:
+            raise HTTPException(404, "Todavía no hay una sesión registrada.", headers={"Cache-Control": "no-store"})
+        study, code = row
+        return registration_read(study, code)
 
 
 @router.post("/{session_id}/finish")

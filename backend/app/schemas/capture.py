@@ -1,20 +1,39 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StrictBool, StringConstraints
+from pydantic import UUID4, BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
+
+Gender = Literal["Femenino", "Masculino", "No binario", "Otro", "Prefiero no responder"]
 
 class SessionCreate(BaseModel):
     code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True,
                                            pattern=r"^[A-Za-z0-9_-]{3,32}$")]
     consent: StrictBool
-    consent_version: Literal["piloto-2026-11-16", "piloto-2026-11-16-r2"]
+    consent_version: Literal["piloto-2026-11-16", "piloto-2026-11-16-r2", "piloto-2026-11-28"]
+    registration_id: UUID4 | None = None
+
+
+class RegistrationCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    age: Annotated[int, Field(strict=True, ge=1, le=130)]
+    gender: Gender | None = None
+    consent: StrictBool
+    consent_version: Literal["piloto-2026-11-28-r2"]
+    registration_id: UUID4
 
 
 class SessionRead(BaseModel):
     id: int
     started_at: datetime
     ended_at: datetime | None = None
+
+
+class RegistrationRead(SessionRead):
+    code: str
+    age: int | None
+    gender: Gender | None
 
 
 class SessionFinish(BaseModel):
