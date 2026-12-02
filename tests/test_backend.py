@@ -15,7 +15,7 @@ def test_health_and_database_schema(tmp_path):
         engine = app.state.engine
         assert set(inspect(engine).get_table_names()) == {
             "participant", "study_session", "stimulus", "presentation", "frame",
-            "prediction", "selfreport", "workerpreparation",
+            "prediction", "selfreport", "workerpreparation", "participant_code_sequence", "study_invitation",
         }
         with engine.connect() as connection:
             assert connection.execute(text("PRAGMA foreign_keys")).scalar_one() == 1

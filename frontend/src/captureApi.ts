@@ -2,8 +2,12 @@ export const sampleIntervalMs = 2000
 export type CaptureConfig = { intervalMs: number; width: number; height: number }
 export const defaultCaptureConfig: CaptureConfig = { intervalMs: sampleIntervalMs, width: 640, height: 480 }
 export const consentVersion = 'piloto-2026-11-16-r2'
+export const participantConsentVersion = 'piloto-2026-11-28-r2'
+export const genderOptions = ['Femenino', 'Masculino', 'No binario', 'Otro', 'Prefiero no responder'] as const
+export type Gender = typeof genderOptions[number]
 
 export type StudySession = { id: number; started_at: string; ended_at: string | null }
+export type Registration = StudySession & { code: string; age: number | null; gender: Gender | null }
 export type FrameResult = {
   frame_id: string
   session_id: number
@@ -42,18 +46,41 @@ export async function getWorkers() {
   return await response.json() as WorkerReadiness[]
 }
 
+export class SessionRequestError extends Error {
+  constructor(message: string, readonly status: number) { super(message) }
+}
+
 async function request<T>(path: string, options: RequestInit): Promise<T> {
   const response = await fetch(`/api/sessions${path}`, options)
   if (response.ok) return response.json()
   const data = await response.json().catch(() => null)
-  throw new Error(typeof data?.detail === 'string' ? data.detail : `La solicitud no se completó (${response.status}).`)
+  throw new SessionRequestError(typeof data?.detail === 'string' ? data.detail : `La solicitud no se completó (${response.status}).`, response.status)
 }
 
 export function registerSession(code: string) {
   return request<StudySession>('', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code, consent: true, consent_version: consentVersion }),
+    signal: AbortSignal.timeout(12_000),
   })
+}
+
+export function registerParticipant(registrationId: string, age: number, gender: Gender | null) {
+  return request<Registration>('/registration', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(12_000),
+    body: JSON.stringify({ age, gender, consent: true, consent_version: participantConsentVersion, registration_id: registrationId }),
+  })
+}
+
+export async function getRegistration(registrationId: string): Promise<Registration | undefined> {
+  try {
+    return await request<Registration>('/registration', {
+      headers: { 'X-Registration-Id': registrationId }, cache: 'no-store', signal: AbortSignal.timeout(5000),
+    })
+  } catch (error) {
+    if (error instanceof SessionRequestError && error.status === 404) return undefined
+    throw error
+  }
 }
 
 export function prepareWorkers(sessionId: number) {
@@ -66,6 +93,7 @@ export function finishSession(sessionId: number, skipped: number, unconfirmed: n
   counters?: { selected: number; sent: number; received: number; pairs: number }) {
   return request<StudySession>(`/${sessionId}/finish`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(12_000),
     body: JSON.stringify({ skipped_samples: skipped, unconfirmed_samples: unconfirmed,
       ...(counters && { selected_samples: counters.selected, sent_samples: counters.sent,
         received_samples: counters.received, complete_pairs: counters.pairs }) }),
