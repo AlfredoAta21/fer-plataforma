@@ -75,4 +75,29 @@
 .inference-results dl { margin-bottom: 0; }
 .inference-results dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px; }
 .inference-results dd { margin: 0; font-size: 11px; }
+.inference-results dd { overflow-wrap: anywhere; }
 .inference-results p { overflow-wrap: anywhere; }
+.capture-settings { border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; margin: 14px 0; }
+.capture-settings legend { font-size: 12px; font-weight: 600; padding-inline: 4px; }
+.capture-settings .field { font-size: 11px; }
+.capture-settings select { width: 100%; min-width: 0; }
+.capture-settings:disabled { opacity: .7; }
+.frame-hash { overflow-wrap: anywhere; font-size: 10px; }
+.last-frame details { margin-top: 10px; font-size: 11px; }
+.last-frame summary { cursor: pointer; color: var(--muted); }
+.region-coordinates { font-size: 10px; }
+.capture-errors { font-size: 11px; margin: 14px 0; overflow-wrap: anywhere; color: #a33b3b; }
+.original-prediction { font-size: 11px; color: var(--muted); }
+.detection-snapshot { padding: 20px; margin-top: 20px; }
+.detection-snapshot h2 { font-size: 15px; margin: 0; }
+.detection-snapshot p { overflow-wrap: anywhere; }
+.overlay-toggle { display: flex; gap: 8px; align-items: center; font-size: 11px; margin: 12px 0; cursor: pointer; }
+.snapshot-image { position: relative; }
+.snapshot-image img { width: 100%; display: block; }
+.snapshot-image svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.box-legend { display: grid; gap: 4px; font-size: 10px; }
+.box-legend span:first-child { color: #2449a7; }
+.box-legend span:last-child { color: #9a4615; }
+@media (max-width: 420px) {
+  .capture-settings, .inference-results { grid-template-columns: 1fr; }
+}

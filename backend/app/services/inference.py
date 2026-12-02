@@ -28,6 +28,18 @@ class Worker:
         self.requests = None
         self.writer = None
         self.reader = None
+        self.state_lock = Lock()
+        self.state = {"status": "uninitialized", "setup_ms": None, "warmup_ms": None, "detail": None}
+
+    def set_state(self, **values) -> None:
+        with self.state_lock:
+            self.state.update(values)
+
+    def snapshot(self) -> dict:
+        with self.state_lock:
+            if self.state["status"] == "ready" and (self.process is None or self.process.poll() is not None):
+                self.state.update(status="error", detail="El worker se detuvo. Vuelve a prepararlo.")
+            return {"tool": TOOLS[self.tool][0], **self.state}
 
     def open(self) -> None:
         python = ROOT / f".venv-{self.tool}" / "Scripts" / "python.exe"
@@ -95,12 +107,15 @@ class Worker:
 
     def prepare(self) -> dict:
         label, model = TOOLS[self.tool]
+        self.set_state(status="loading", detail=None)
         try:
             result = self.exchange('{"operation":"prepare"}\n')
             if result.get("operation") != "prepare" or result.get("status") not in ("ready", "error"):
                 raise ValueError("El worker no confirmó la preparación")
         except (OSError, ValueError, RuntimeError, Empty) as exc:
             result = self.transport_error(exc)
+        self.set_state(status=result["status"], detail=result.get("detail"),
+                       setup_ms=result.get("setup_ms"), warmup_ms=result.get("warmup_ms"))
         return {**result, "tool": label, "model": model}
 
     def transport_error(self, exc: Exception) -> dict:
@@ -111,6 +126,7 @@ class Worker:
     def predict(self, frame: SharedFrame, packet: str) -> dict:
         started = perf_counter()
         label, model = TOOLS[self.tool]
+        self.set_state(status="processing", detail=None)
         try:
             result = self.exchange(packet)
             if result.get("status") not in ("ok", "no_face", "multiple_faces", "error"):
@@ -124,6 +140,7 @@ class Worker:
         result.update(tool=label, model=model, worker_ms=elapsed)
         if result.get("execution_ms") is not None:
             result["ipc_ms"] = max(0, elapsed - result["execution_ms"])
+        self.set_state(status="error" if result["status"] == "error" else "ready", detail=result.get("detail"))
         return result
 
 
@@ -143,6 +160,9 @@ class Coordinator:
     def prepare(self) -> list[dict]:
         return self.run_pair(Worker.prepare)
 
+    def snapshot(self) -> list[dict]:
+        return [worker.snapshot() for worker in self.workers]
+
     def run_pair(self, operation) -> list[dict]:
         calls = [self.pool.submit(operation, worker) for worker in self.workers]
         results = []
@@ -152,6 +172,7 @@ class Coordinator:
             except Exception as exc:
                 logger.exception("Unexpected failure in worker %s", worker.tool)
                 label, model = TOOLS[worker.tool]
+                worker.set_state(status="error", detail=f"Error de transporte: {type(exc).__name__}")
                 results.append({"tool": label, "model": model, "status": "error",
                                 "detail": f"Error de transporte: {type(exc).__name__}"})
         return results

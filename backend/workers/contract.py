@@ -1,7 +1,7 @@
 import argparse
 import json
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from math import ceil
 from pathlib import Path
 from statistics import median
@@ -24,6 +24,7 @@ class PredictionResult:
     detection_ms: float | None = None
     classification_ms: float | None = None
     decode_ms: float | None = None
+    regions: list[dict] = field(default_factory=list)
 
 
 class WeightsUnavailable(Exception):

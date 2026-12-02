@@ -25,6 +25,10 @@ class StudySession(SQLModel, table=True):
     consent_version: str | None = None
     skipped_samples: int = 0
     unconfirmed_samples: int = 0
+    selected_samples: int | None = None
+    sent_samples: int | None = None
+    received_samples: int | None = None
+    complete_pairs: int | None = None
 
 
 class Stimulus(SQLModel, table=True):
@@ -60,6 +64,7 @@ class Frame(SQLModel, table=True):
     status: str = "processing"
     capture_ms: float | None = None
     receive_ms: float | None = None
+    sample_interval_ms: int | None = None
 
 
 class Prediction(SQLModel, table=True):
@@ -84,6 +89,18 @@ class Prediction(SQLModel, table=True):
     processed_at: datetime | None = None
     error_detail: str | None = None
     timings: dict[str, float] | None = Field(default=None, sa_type=JSON)
+    regions: list[dict] | None = Field(default=None, sa_type=JSON)
+
+
+class WorkerPreparation(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    session_id: int = Field(foreign_key="study_session.id", index=True)
+    tool: str
+    status: str
+    setup_ms: float | None = None
+    warmup_ms: float | None = None
+    detail: str | None = None
+    recorded_at: datetime = Field(default_factory=utc_now)
 
 
 class SelfReport(SQLModel, table=True):

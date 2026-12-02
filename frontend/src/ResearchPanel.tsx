@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { finishSession, registerSession, sampleIntervalMs } from './captureApi'
+import { defaultCaptureConfig, finishSession, getWorkers, registerSession } from './captureApi'
 import type { FrameResult, StudySession } from './captureApi'
 import { codeHelp, codePattern, consentLabel } from './ParticipantFlow'
 import { CameraCard, PreparationChecks } from './Preparation'
 import { Notice } from './StudyLayout'
 import { useCamera } from './useCamera'
+import { DetectionSnapshot } from './DetectionSnapshot'
 
 const statusText = {
   pending: 'Pendiente', ok: 'Procesado', no_face: 'Sin rostro', multiple_faces: 'Varios rostros', error: 'Error',
@@ -18,9 +19,12 @@ const frameStatus = {
 }
 
 function LastFrame({ frame }: { frame: FrameResult }) {
+  function ms(value: number | null | undefined) { return value == null ? '—' : `${value.toFixed(1)} ms` }
   return (
     <div className="last-frame">
       <dl className="frame-identity"><dt>Último frame_id</dt><dd><code>{frame.frame_id}</code></dd></dl>
+      <p className="registration-help">Capturado {frame.captured_at} · {frame.width} × {frame.height}</p>
+      <details><summary>Integridad del fotograma</summary><code className="frame-hash">{frame.sha256}</code></details>
       {frame.predictions.length > 0 && (
         <ul className="inference-results" aria-label="Resultados de ambos workers">
           {frame.predictions.map((item) => (
@@ -28,13 +32,28 @@ function LastFrame({ frame }: { frame: FrameResult }) {
               <strong>{item.tool}</strong><span>{statusText[item.status]}</span>
               <dl>
                 <div><dt>Rostros</dt><dd>{item.face_count ?? '—'}</dd></div>
-                <div><dt>Inferencia</dt><dd>{item.inference_ms === null ? '—' : `${item.inference_ms.toFixed(1)} ms`}</dd></div>
+                <div><dt>Detección</dt><dd>{ms(item.timings?.detection_ms)}</dd></div>
+                <div><dt>Clasificación</dt><dd>{ms(item.timings?.classification_ms)}</dd></div>
+                <div><dt>Total de inferencia</dt><dd>{ms(item.inference_ms)}</dd></div>
               </dl>
+              {item.predicted_emotion && <p className="original-prediction">Etiqueta original <strong>{item.predicted_emotion}</strong></p>}
+              {item.original_scores && <details><summary>Puntuaciones originales</summary>
+                <dl>{Object.entries(item.original_scores).map(([name, score]) =>
+                  <div key={name}><dt>{name}</dt><dd>{String(score)}</dd></div>)}</dl>
+              </details>}
+              {item.regions && item.regions.length > 0 && <details><summary>Regiones en píxeles</summary>
+                {item.regions.map((region, index) => <p className="region-coordinates" key={index}>
+                  Caja {region.box.map((value) => value.toFixed(1)).join(', ')}
+                  {region.crop && <> · Recorte {region.crop.map((value) => value.toFixed(1)).join(', ')}</>}
+                </p>)}
+              </details>}
               {item.error_detail && <p className="registration-error">{item.error_detail}</p>}
             </li>
           ))}
         </ul>
       )}
+      <p className="registration-help">Captura {ms(frame.capture_ms)} · Recepción {ms(frame.receive_ms)} · Persistencia {ms(frame.persistence_ms)}</p>
+      <p className="registration-help">Tiempo total de captura y solicitud {ms(frame.roundtrip_ms)}</p>
     </div>
   )
 }
@@ -45,7 +64,23 @@ export default function ResearchPanel() {
   const [study, setStudy] = useState<StudySession>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [ready, setReady] = useState(false)
+  const [config, setConfig] = useState({ ...defaultCaptureConfig })
   const camera = useCamera()
+
+  async function start() {
+    setError('')
+    try {
+      const current = await getWorkers()
+      if (current.length !== 2 || current.some((worker) => worker.status !== 'ready')) {
+        setReady(false)
+        throw new Error('Prepara y calienta las dos herramientas antes de iniciar la captura.')
+      }
+      await camera.start(study?.id, config)
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'No se pudo comprobar la preparación.')
+    }
+  }
 
   async function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -68,7 +103,7 @@ export default function ResearchPanel() {
     setError('')
     try {
       const counts = await camera.finishCapture()
-      setStudy(await finishSession(study.id, counts.skipped, counts.unconfirmed))
+      setStudy(await finishSession(study.id, counts.skipped, counts.unconfirmed, counts))
     } catch {
       setError('No se pudo registrar el cierre. Vuelve a intentarlo con la cámara apagada.')
     } finally {
@@ -99,18 +134,48 @@ export default function ResearchPanel() {
           <div className="preparation-layout">
             <section className="card technician-metrics" aria-labelledby="technician-metrics-title">
               <h2 id="technician-metrics-title">Captura y procesamiento</h2>
+              <p className="registration-help">Sesión técnica {study.id}</p>
               <p role="status">{camera.sending ? 'Envío y procesamiento en curso…' : camera.latest ? frameStatus[camera.latest.status] : 'En espera de un fotograma.'}</p>
               <dl className="capture-counts" aria-label="Resumen de captura">
-                <div><dt>Procesados</dt><dd>{camera.counts.processed}</dd></div>
+                <div><dt>Seleccionados</dt><dd>{camera.counts.selected}</dd></div>
+                <div><dt>Enviados</dt><dd>{camera.counts.sent}</dd></div>
+                <div><dt>Recibidos</dt><dd>{camera.counts.received}</dd></div>
+                <div><dt>Pares completos</dt><dd>{camera.counts.pairs}</dd></div>
                 <div><dt>Omitidos</dt><dd>{camera.counts.skipped + camera.counts.dropped}</dd></div>
                 <div><dt>Sin confirmar</dt><dd>{camera.counts.unconfirmed}</dd></div>
+                <div><dt>Pares con error</dt><dd>{camera.counts.errors}</dd></div>
               </dl>
-              <p className="registration-help">Un intento cada {sampleIntervalMs / 1000} segundos. El muestreo y los descartes son comunes a ambos workers.</p>
+              <fieldset className="capture-settings" disabled={camera.phase !== 'off' || camera.sending || busy || Boolean(study.ended_at)}>
+                <legend>Configuración de esta prueba técnica</legend>
+                <label className="field">Intervalo de muestreo
+                  <select aria-label="Intervalo de muestreo" value={config.intervalMs} onChange={(event) => setConfig({ ...config, intervalMs: Number(event.target.value) })}>
+                    {[500, 1000, 1500, 2000, 3000].map((value) => <option key={value} value={value}>{value / 1000} s</option>)}
+                  </select>
+                </label>
+                <label className="field">Resolución máxima
+                  <select aria-label="Resolución máxima" value={`${config.width}x${config.height}`} onChange={(event) => {
+                    const [width, height] = event.target.value.split('x').map(Number)
+                    setConfig({ ...config, width, height })
+                  }}>
+                    <option value="640x480">640 × 480</option><option value="480x360">480 × 360</option><option value="320x240">320 × 240</option>
+                  </select>
+                </label>
+              </fieldset>
+              <p className="registration-help">Intervalo {config.intervalMs / 1000} s · Captura {camera.resolution.width || '—'} × {camera.resolution.height || '—'} · La configuración se aplica a esta prueba.</p>
+              {!camera.latest && camera.lastSelected && <p className="frame-identity">Último seleccionado <code>{camera.lastSelected}</code></p>}
               {camera.latest && <LastFrame frame={camera.latest} />}
-              {!study.ended_at && <PreparationChecks sessionId={study.id} detailed />}
+              {camera.failures.length > 0 && <details className="capture-errors"><summary>Errores registrados en esta prueba</summary>
+                <ul>{camera.failures.map((failure, index) => <li key={index}><code>{failure.frameId}</code> · {failure.detail}</li>)}</ul>
+              </details>}
+              {!study.ended_at && <PreparationChecks sessionId={study.id} detailed disabled={camera.phase !== 'off' || camera.sending} onReadyChange={setReady} />}
             </section>
-            <CameraCard camera={camera} onStart={() => void camera.start(study.id)} activeLabel="Captura activa"
-              startLabel="Iniciar captura" stopLabel="Detener captura" disabled={busy || Boolean(study.ended_at)} />
+            <div>
+              <CameraCard camera={camera} onStart={() => void start()} activeLabel="Captura activa"
+                startLabel="Iniciar captura" stopLabel="Detener captura"
+                disabled={busy || Boolean(study.ended_at) || (camera.phase === 'off' && (!ready || camera.sending))} />
+              {camera.latest && camera.snapshot?.frameId === camera.latest.frame_id &&
+                <DetectionSnapshot frame={camera.latest} url={camera.snapshot.url} />}
+            </div>
           </div>
           <div className="actions end-actions">
             {study.ended_at

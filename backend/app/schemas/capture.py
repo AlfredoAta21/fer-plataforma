@@ -20,13 +20,24 @@ class SessionRead(BaseModel):
 class SessionFinish(BaseModel):
     skipped_samples: int = Field(ge=0, le=1_000_000)
     unconfirmed_samples: int = Field(ge=0, le=1_000_000)
+    selected_samples: int | None = Field(default=None, ge=0, le=1_000_000)
+    sent_samples: int | None = Field(default=None, ge=0, le=1_000_000)
+    received_samples: int | None = Field(default=None, ge=0, le=1_000_000)
+    complete_pairs: int | None = Field(default=None, ge=0, le=1_000_000)
 
 
 class WorkerReadiness(BaseModel):
     tool: str
-    status: Literal["ready", "error"]
+    status: Literal["uninitialized", "loading", "ready", "processing", "error"]
     setup_ms: float | None = None
     detail: str | None = None
+    warmup_ms: float | None = None
+
+
+class FaceRegion(BaseModel):
+    box: tuple[float, float, float, float]
+    crop: tuple[float, float, float, float] | None = None
+    score: float
 
 
 class PredictionRead(BaseModel):
@@ -40,6 +51,7 @@ class PredictionRead(BaseModel):
     timings: dict[str, float] | None
     input_transforms: list[str]
     error_detail: str | None
+    regions: list[FaceRegion] | None = None
 
 
 class FrameRead(BaseModel):
@@ -53,5 +65,6 @@ class FrameRead(BaseModel):
     status: str
     capture_ms: float | None
     receive_ms: float | None
+    sample_interval_ms: int | None = None
     persistence_ms: float | None = None
     predictions: list[PredictionRead]

@@ -31,13 +31,13 @@ def configuration(tool: str, weights: Path):
 
 
 def serve(tool: str, weights: Path) -> None:
-    initialize, prepare_frame, transforms = configuration(tool, weights)
     protocol = sys.stdout
     models = None
+    initialization = {}
     with redirect_stdout(sys.stderr):
         for line in sys.stdin:
             received = perf_counter()
-            reply = {"tool": tool, "input_transforms": transforms}
+            reply = {"tool": tool}
             try:
                 request = json.loads(line)
                 preparing = request.get("operation") == "prepare"
@@ -52,8 +52,17 @@ def serve(tool: str, weights: Path) -> None:
                     reply.update(frame_id=frame.frame_id, sha256=frame.sha256, captured_at=frame.captured_at)
                 if models is None:
                     started = perf_counter()
-                    models = initialize()
-                    reply["setup_ms"] = (perf_counter() - started) * 1000
+                    initialize, prepare_frame, transforms = configuration(tool, weights)
+                    candidate = initialize()
+                    setup_ms = (perf_counter() - started) * 1000
+                    from backend.workers.warmup import warmup
+                    started = perf_counter()
+                    warmup(tool, candidate)
+                    initialization = {"setup_ms": setup_ms, "warmup_ms": (perf_counter() - started) * 1000}
+                    models = candidate
+                reply["input_transforms"] = transforms
+                if preparing:
+                    reply.update(initialization)
                 outcome = {"status": "ready"} if preparing else asdict(prepare_frame(frame, *models)())
             except Exception as exc:
                 outcome = asdict(PredictionResult("error", detail=f"{type(exc).__name__}: {exc}"[:500]))
@@ -61,7 +70,7 @@ def serve(tool: str, weights: Path) -> None:
             reply["execution_ms"] = (perf_counter() - received) * 1000
             print(json.dumps(reply, ensure_ascii=True, allow_nan=False), file=protocol, flush=True)
             # Discard each request before waiting for the next frame.
-            line = request = frame = None
+            line = request = frame = candidate = None
 
 
 if __name__ == "__main__":
