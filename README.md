@@ -32,7 +32,22 @@ Antes de iniciar la captura técnica, pulsa **Preparar herramientas** y espera *
 
 El backend crea `data/study.sqlite3` al iniciar. `FER_DB_PATH` permite elegir una ubicación distinta. Antes de incorporar datos de participantes, configura una ruta absoluta fuera del árbol del proyecto. Al abrir una base de la primera etapa, se migra la relación de los fotogramas a sesiones y se conservan sus presentaciones y resultados. Ejecuta una sola instancia de FastAPI. Ambos servidores escuchan en la interfaz local.
 
-El diagnóstico de captura diferida se inicia por separado con `.\.venv-backend\Scripts\python.exe -m backend.app.deferred`. Guarda en la carpeta hermana `Estudio-FER-Diferido`, fuera del repositorio, un PNG por segundo, desde video sintético o desde una cámara autorizada para la prueba técnica personal. Los fotogramas quedan pendientes de procesamiento; este módulo no invoca Py-Feat ni EmotiEffLib. El informe separa la confirmación manual de 60 fotogramas de la única sesión webcam localizada, que registra 59 PNG y una omisión; su correspondencia sigue pendiente de aclarar. [Instrucciones y resultados del diagnóstico](docs/captura-almacenamiento-diferido.md).
+El diagnóstico de captura diferida se inicia por separado con `.\.venv-backend\Scripts\python.exe -m backend.app.deferred`. Guarda en la carpeta hermana `Estudio-FER-Diferido`, fuera del repositorio, un PNG por segundo, desde video sintético o desde una cámara autorizada para la prueba técnica personal. Los fotogramas quedan pendientes de procesamiento; este módulo no invoca Py-Feat ni EmotiEffLib. La prueba personal corresponde a la sesión 2: 59 PNG de 60 oportunidades, con omisión de la secuencia 56. Su ejecución 1 contiene 118 resultados vigentes verificados, 59 por herramienta. El tesista confirmó el procesamiento y la interfaz de consulta; la presentación definitiva, la homologación y la conservación de imágenes siguen pendientes de revisión con el director. [Instrucciones y resultados del diagnóstico](docs/captura-almacenamiento-diferido.md).
+
+El procesamiento posterior se ejecuta desde PowerShell. Usa un worker CPU a la vez y comprueba el SHA-256 de cada PNG antes de enviarlo.
+
+```powershell
+$pythonFER = '.\.venv-backend\Scripts\python.exe'
+& $pythonFER -m backend.app.process_deferred list
+& $pythonFER -m backend.app.process_deferred frames 1
+& $pythonFER -m backend.app.process_deferred verify 1
+& $pythonFER -m backend.app.process_deferred start 1
+& $pythonFER -m backend.app.process_deferred status 1
+```
+
+Sustituye los números por los identificadores de la sesión sintética y de la ejecución. `resume` retoma una ejecución interrumpida y `retry-errors` registra nuevos intentos para los errores terminales. Una prueba técnica personal de webcam requiere `--authorize-webcam` en cada orden que ejecute los modelos. [Informe y comandos del procesamiento diferido](docs/procesamiento-diferido-fer.md).
+
+La [consulta preliminar de resultados](http://127.0.0.1:8030/resultados) se abre en el mismo servidor del diagnóstico de captura diferida. Selecciona la sesión y la ejecución para comparar etiquetas, consultar los detalles guardados y revisar los tiempos. La página solo consulta SQLite. [Uso, endpoints y pruebas](docs/interfaz-consulta-resultados.md).
 
 ## Pruebas
 

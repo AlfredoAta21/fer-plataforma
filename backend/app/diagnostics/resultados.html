@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Consulta de resultados · Estudio FER</title>
+    <link rel="stylesheet" href="/resultados/recursos/resultados.css">
+    <script type="module" src="/resultados/recursos/resultados.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand"><img src="/resultados/recursos/logo-fer.svg" width="44" height="44" alt="">
+          <div><strong>Estudio FER</strong><span>Análisis de expresiones faciales</span></div>
+        </div>
+        <a href="/">Diagnóstico de captura</a>
+      </div>
+    </header>
+    <main>
+      <div class="page-intro">
+        <h1>Consulta de resultados</h1>
+        <p>Vista preliminar de las ejecuciones de Py-Feat y EmotiEffLib.</p>
+      </div>
+
+      <section class="card" aria-labelledby="selection-heading">
+        <h2 id="selection-heading">Sesión y ejecución</h2>
+        <div class="selection">
+          <label>Sesión de captura<select id="session" disabled><option>Cargando…</option></select></label>
+          <label>Ejecución de procesamiento<select id="run" disabled><option>Selecciona una sesión</option></select></label>
+        </div>
+        <dl class="session-data" id="session-data" hidden></dl>
+        <p class="message" id="selection-message" role="status" hidden></p>
+      </section>
+
+      <div id="report" hidden>
+        <section class="summary-section" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">Resumen general</h2>
+          <dl id="metrics" class="metrics"></dl>
+        </section>
+
+        <section class="card" aria-labelledby="frames-heading">
+          <div class="section-heading">
+            <div><h2 id="frames-heading">Comparación por fotograma</h2>
+              <p>La coincidencia indica igualdad de etiquetas según la modalidad elegida.</p></div>
+            <label class="mode">Modalidad de comparación<select id="mode">
+              <option value="literal">Coincidencia literal</option>
+              <option value="homologated">Homologación provisional</option>
+            </select></label>
+          </div>
+          <p class="message" id="omissions" hidden></p>
+          <p id="mode-description" class="help" hidden>La homologación equipara Happy con Happiness y Sad con Sadness. Contempt conserva su propia categoría.</p>
+          <form class="filters" id="filters">
+            <label>Coincidencia<select id="agreement">
+              <option value="">Todos</option><option value="match">Coincidencias</option>
+              <option value="difference">Diferencias</option><option value="not_comparable">No comparables</option>
+            </select></label>
+            <label>Emoción de Py-Feat<select id="pyfeat"><option value="">Todas</option></select></label>
+            <label>Emoción de EmotiEffLib<select id="emotiefflib"><option value="">Todas</option></select></label>
+            <label>Estado de alguna herramienta<select id="status">
+              <option value="">Todos</option><option value="ok">Resultado utilizable</option>
+              <option value="no_face">Sin rostro</option><option value="multiple_faces">Múltiples rostros</option>
+              <option value="error">Error</option><option value="pending">Pendiente</option>
+            </select></label>
+            <label>Buscar secuencia<input id="sequence" type="number" min="1" max="2147483647" step="1" placeholder="Número"></label>
+            <button class="button filter-button" type="submit">Buscar</button>
+          </form>
+          <p class="help">El tiempo se cuenta desde el primer PNG guardado, o desde el inicio del estímulo cuando hay un tiempo relativo registrado.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de fotogramas">
+            <table class="frames">
+              <thead><tr><th scope="col">Secuencia</th><th scope="col">Tiempo relativo</th><th scope="col">Py-Feat</th>
+                <th scope="col">EmotiEffLib</th><th scope="col">Coincidencia</th><th scope="col">Detalle</th></tr></thead>
+              <tbody id="frames"></tbody>
+            </table>
+          </div>
+          <p id="frames-message" class="empty" role="status" hidden></p>
+          <div class="pagination">
+            <span id="found" aria-live="polite"></span>
+            <div class="page-controls">
+              <label>Por página<select id="page-size"><option>10</option><option selected>25</option><option>50</option></select></label>
+              <button class="button secondary" id="previous">Anterior</button>
+              <button class="button secondary" id="next">Siguiente</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="performance-heading">
+          <h2 id="performance-heading">Rendimiento</h2>
+          <p class="help">La inferencia mide la operación interna de cada herramienta. El tiempo de etapa incluye preparación y cierre.</p>
+          <div id="inference-chart" class="inference-chart" hidden></div>
+          <div class="table-scroll" id="performance-table" tabindex="0" role="region" aria-label="Tabla de rendimiento" hidden>
+            <table>
+              <thead><tr><th scope="col">Métrica</th><th scope="col">Py-Feat</th><th scope="col">EmotiEffLib</th></tr></thead>
+              <tbody id="performance"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="performance-message" role="status" hidden></p>
+        </section>
+      </div>
+    </main>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <header class="dialog-heading"><h2 id="detail-title">Detalle del fotograma</h2>
+        <button class="button secondary" id="close-detail" autofocus>Cerrar</button></header>
+      <div id="detail-content" class="detail-content"></div>
+    </dialog>
+  </body>
+</html>

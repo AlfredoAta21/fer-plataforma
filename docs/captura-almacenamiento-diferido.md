@@ -1,6 +1,6 @@
 # Captura y almacenamiento diferido de fotogramas
 
-Estudio FER · Validación técnica del 4 de diciembre de 2026. La interfaz independiente admite cámara web para pruebas técnicas personales autorizadas y video sintético para pruebas automatizadas. El tesista informó una prueba física de un minuto con 60 fotogramas; la confirmación manual y el contraste con la base local se documentan por separado más abajo.
+Estudio FER · Validación técnica del 4 de diciembre de 2026. La interfaz independiente admite cámara web para pruebas técnicas personales autorizadas y video sintético para pruebas automatizadas. La prueba física personal queda identificada como la sesión 2: 59 fotogramas almacenados de 60 oportunidades, con omisión de la secuencia 56.
 
 ## Diagnóstico inicial
 
@@ -131,11 +131,11 @@ La auditoría final comprobó la ruta, el UUID, el tamaño y el SHA-256 de los 9
 
 ## Confirmación manual y contraste local
 
-El tesista confirmó personalmente una prueba de un minuto con la cámara física de su laptop, a 1 FPS, en la que indicó haber capturado los 60 fotogramas esperados. Se conserva como **confirmación manual comunicada por el usuario**, separada de las pruebas automatizadas y de las mediciones sintéticas históricas. No se atribuyen a esta declaración tiempos de escritura, tamaños, hashes ni otras mediciones que no fueron proporcionadas.
+La revisión final de solo lectura de la sesión 2 y la ejecución 1 confirmó 59 PNG almacenados de 60 oportunidades, con omisión de la secuencia 56. Los SHA-256 de los 59 archivos coinciden con SQLite y el manifiesto. Hay 118 resultados vigentes, 59 por herramienta, con UUID, timestamp UTC y SHA-256 confirmados; no hay duplicados, errores ni resultados pendientes. SQLite devolvió integridad correcta y cero infracciones de claves foráneas. Los bytes de la base permanecieron iguales antes y después de la revisión. No se ejecutaron modelos ni se modificaron imágenes o registros.
 
-La revisión de metadatos del almacén externo indicado se realizó mediante SQLite en modo `ro`, con `PRAGMA query_only=ON` y una transacción de lectura. Se encontró una única sesión con fuente `webcam`, finalizada, con 60 oportunidades, 59 seleccionados, 59 enviados, 59 confirmados y 59 filas de fotogramas. Registra una omisión por `busy` y cero errores de captura. La integridad de SQLite devolvió `ok`, sin infracciones de claves foráneas, y los bytes del archivo SQLite permanecieron iguales antes y después de esa consulta.
+La declaración inicial de 60 fotogramas queda corregida: fueron 60 oportunidades y 59 PNG almacenados. La revisión anterior se conserva como antecedente histórico en su JSON; esta sección recoge la aclaración final, sin alterar aquellas mediciones sintéticas.
 
-**La base consultada no corrobora el total de 60 PNG guardados.** Ante la diferencia y sin una identificación confirmada de la prueba comunicada, no se atribuye inequívocamente ese registro a la confirmación manual. No se inspeccionó el contenido de las imágenes físicas ni se modificaron archivos o registros. Queda pendiente aclarar si se trata de esa sesión o de otra prueba; no se presenta una auditoría de integridad de 60 imágenes físicas como realizada.
+El tesista confirmó personalmente el funcionamiento del procesamiento diferido mediante Py-Feat y EmotiEffLib y el funcionamiento y la presentación de la nueva interfaz de consulta. Esta confirmación personal se distingue de las pruebas automatizadas previas. La presentación definitiva de resultados, la homologación de etiquetas y la política de conservación de imágenes quedan pendientes de revisión con el director.
 
 ## Privacidad y pendientes
 
@@ -148,7 +148,7 @@ El uso de la webcam se limita a las pruebas técnicas personales autorizadas por
 | Conservación y eliminación | Aprobar plazos, la forma de verificar el borrado y el tratamiento de copias y archivos huérfanos. La auditoría solo identifica incidencias. |
 | Sesiones interrumpidas | Definir quién decide si una sesión parcial se recupera, se invalida o se elimina y cómo quedará constancia. |
 
-Quedan por aprobar la recolección con participantes y su consentimiento. La medición histórica caracteriza la fuente sintética y la laptop. La integración de webcam se verificó automáticamente con una pista simulada. La prueba física de un minuto fue comunicada por el tesista con la discrepancia documental descrita arriba; las pruebas físicas de cinco y diez minutos y la identificación inequívoca del registro de un minuto siguen pendientes.
+Quedan por aprobar la recolección con participantes y su consentimiento. La medición histórica caracteriza la fuente sintética y la laptop. La integración de webcam se verificó automáticamente con una pista simulada. La prueba física de un minuto está identificada y verificada como la sesión 2. Las pruebas físicas de cinco y diez minutos siguen pendientes.
 
 ## Archivos del incremento
 
