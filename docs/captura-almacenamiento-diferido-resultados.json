@@ -1,0 +1,335 @@
+{
+  "started_at_utc": "2026-12-04T22:28:28.001Z",
+  "browser": "158.0.4370.45",
+  "concurrent_runs": 3,
+  "source_fps": 30,
+  "sample_interval_ms": 1000,
+  "resolution": [
+    640,
+    480
+  ],
+  "runs": [
+    {
+      "minutes": 1,
+      "elapsed_ms": 60019,
+      "counts": {
+        "opportunities": 60,
+        "selected": 60,
+        "sent": 60,
+        "confirmed": 60,
+        "skipped": 0,
+        "errors": 0
+      },
+      "stored": 60,
+      "last_sequence": 60,
+      "bytes_total": 35419727,
+      "observed_interval_ms": {
+        "n": 59,
+        "min": 987.8,
+        "mean": 1000.06,
+        "median": 1001.2,
+        "p95": 1012.3,
+        "max": 1016.2
+      },
+      "storage_ms": {
+        "n": 60,
+        "min": 4.61,
+        "mean": 8.75,
+        "median": 7.67,
+        "p95": 16.07,
+        "max": 18.48
+      },
+      "roundtrip_ms": {
+        "n": 60,
+        "min": 26.4,
+        "mean": 48.8,
+        "median": 43.65,
+        "p95": 67,
+        "max": 197.3
+      },
+      "size_bytes": {
+        "n": 60,
+        "min": 589995,
+        "mean": 590328.78,
+        "median": 590332.5,
+        "p95": 590548,
+        "max": 590632
+      },
+      "recoveries": 0,
+      "omissions": [],
+      "errors": []
+    },
+    {
+      "minutes": 5,
+      "elapsed_ms": 300008,
+      "counts": {
+        "opportunities": 300,
+        "selected": 300,
+        "sent": 300,
+        "confirmed": 300,
+        "skipped": 0,
+        "errors": 0
+      },
+      "stored": 300,
+      "last_sequence": 300,
+      "bytes_total": 177097722,
+      "observed_interval_ms": {
+        "n": 299,
+        "min": 988.5,
+        "mean": 999.97,
+        "median": 999.7,
+        "p95": 1013.4,
+        "max": 1016.7
+      },
+      "storage_ms": {
+        "n": 300,
+        "min": 4.24,
+        "mean": 6.66,
+        "median": 6.1,
+        "p95": 9.84,
+        "max": 17.89
+      },
+      "roundtrip_ms": {
+        "n": 300,
+        "min": 23.7,
+        "mean": 33.52,
+        "median": 29.05,
+        "p95": 52.9,
+        "max": 154.6
+      },
+      "size_bytes": {
+        "n": 300,
+        "min": 589995,
+        "mean": 590325.74,
+        "median": 590332,
+        "p95": 590560,
+        "max": 590632
+      },
+      "recoveries": 0,
+      "omissions": [],
+      "errors": []
+    },
+    {
+      "minutes": 10,
+      "elapsed_ms": 600010,
+      "counts": {
+        "opportunities": 600,
+        "selected": 600,
+        "sent": 600,
+        "confirmed": 600,
+        "skipped": 0,
+        "errors": 0
+      },
+      "stored": 600,
+      "last_sequence": 600,
+      "bytes_total": 354198909,
+      "observed_interval_ms": {
+        "n": 599,
+        "min": 988.4,
+        "mean": 1000,
+        "median": 1000.1,
+        "p95": 1011.9,
+        "max": 1015.6
+      },
+      "storage_ms": {
+        "n": 600,
+        "min": 4.11,
+        "mean": 6.73,
+        "median": 6.08,
+        "p95": 12.04,
+        "max": 25.31
+      },
+      "roundtrip_ms": {
+        "n": 600,
+        "min": 24,
+        "mean": 36.04,
+        "median": 36.8,
+        "p95": 49.4,
+        "max": 128.1
+      },
+      "size_bytes": {
+        "n": 600,
+        "min": 589995,
+        "mean": 590331.52,
+        "median": 590333,
+        "p95": 590601,
+        "max": 590632
+      },
+      "recoveries": 0,
+      "omissions": [],
+      "errors": []
+    }
+  ],
+  "integrity": {
+    "records": 960,
+    "valid": 960,
+    "missing": [],
+    "corrupt": [],
+    "unreadable": [],
+    "unsafe": [],
+    "orphans": [],
+    "temporary": []
+  },
+  "verification": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "pending_frames": 960,
+    "no_rows_created": {
+      "frame": 0,
+      "prediction": 0,
+      "workerpreparation": 0,
+      "presentation": 0
+    },
+    "total_bytes": 566716358,
+    "stored_per_minute": [
+      [
+        60
+      ],
+      [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ]
+    ],
+    "audit_latest": {
+      "records": 960,
+      "valid": 960,
+      "missing": [],
+      "corrupt": [],
+      "unreadable": [],
+      "unsafe": [],
+      "orphans": [],
+      "temporary": [],
+      "open_sessions": [],
+      "interrupted_sessions": []
+    }
+  },
+  "historical_capture_source": "synthetic",
+  "manual_webcam_confirmation": {
+    "provenance": "user_report",
+    "reported_duration_minutes": 1,
+    "reported_fps": 1,
+    "expected_frames": 60,
+    "reported_captured_frames": 60,
+    "automated_test": false,
+    "session_match_confirmed": false,
+    "sqlite_corroborates_reported_count": false,
+    "read_only_metadata_review": {
+      "webcam_sessions_found": 1,
+      "source": "webcam",
+      "status": "finished",
+      "opportunities": 60,
+      "selected": 59,
+      "sent": 59,
+      "confirmed": 59,
+      "stored_frames": 59,
+      "skipped": 1,
+      "errors": 0,
+      "omission_reason": "busy",
+      "sqlite_integrity": "ok",
+      "foreign_key_errors": 0,
+      "database_bytes_unchanged_during_query": true,
+      "physical_image_contents_inspected": false,
+      "physical_image_integrity_verified": false
+    },
+    "limitation": "La confirmacion manual de 60 fotogramas no coincide con los 59 PNG del registro localizado. Su correspondencia no esta confirmada; no se certifican 60 imagenes fisicas ni se inventan mediciones de esa prueba."
+  },
+  "publication_validation": {
+    "date": "2026-12-04",
+    "backend_pytest": {
+      "passed": 31,
+      "failed": 0
+    },
+    "original_frontend_tests": {
+      "passed": 10,
+      "failed": 0
+    },
+    "deferred_browser_tests": {
+      "passed": 7,
+      "failed": 0
+    },
+    "production_build": "passed",
+    "dependency_checks": "pip check en los tres entornos y npm ls aprobados",
+    "original_frontend_and_immediate_inference_code_unchanged": true,
+    "synthetic_one_minute": {
+      "source": "synthetic",
+      "counts": {
+        "opportunities": 60,
+        "selected": 60,
+        "sent": 60,
+        "confirmed": 60,
+        "skipped": 0,
+        "errors": 0
+      },
+      "stored": 60,
+      "observed_interval_ms": {
+        "n": 59,
+        "min": 988.4,
+        "mean": 1000.02,
+        "median": 1001.8,
+        "p95": 1012,
+        "max": 1014.7
+      },
+      "integrity": {
+        "records": 60,
+        "valid": 60,
+        "missing": [],
+        "corrupt": [],
+        "unreadable": [],
+        "unsafe": [],
+        "orphans": [],
+        "temporary": [],
+        "open_sessions": [],
+        "interrupted_sessions": []
+      },
+      "sqlite_verification": {
+        "sqlite_integrity": "ok",
+        "foreign_key_errors": 0,
+        "stored": 60,
+        "valid_png": 60,
+        "all_processing_pending": true,
+        "no_rows_created": {
+          "frame": 0,
+          "prediction": 0,
+          "workerpreparation": 0,
+          "presentation": 0
+        }
+      }
+    },
+    "diagnostic_browser_sqlite_verification": {
+      "sqlite_integrity": "ok",
+      "foreign_key_errors": 0,
+      "stored": 6,
+      "valid_png": 6,
+      "all_processing_pending": true,
+      "no_rows_created": {
+        "frame": 0,
+        "prediction": 0,
+        "workerpreparation": 0,
+        "presentation": 0
+      }
+    },
+    "physical_camera_activated_by_this_validation": false,
+    "historical_5_and_10_minute_runs_repeated": false,
+    "excluded_deliverables": [
+      "ENTREGABLE_2.6_INFORME_TECNICO.md",
+      "ENTREGABLE_2.7_INFORME_TECNICO.md",
+      "ENTREGABLE_2.8_INFORME_TECNICO.md",
+      "ENTREGABLE_2.9_INFORME_TECNICO.md"
+    ]
+  }
+}

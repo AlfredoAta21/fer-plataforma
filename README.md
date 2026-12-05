@@ -32,6 +32,8 @@ Antes de iniciar la captura técnica, pulsa **Preparar herramientas** y espera *
 
 El backend crea `data/study.sqlite3` al iniciar. `FER_DB_PATH` permite elegir una ubicación distinta. Antes de incorporar datos de participantes, configura una ruta absoluta fuera del árbol del proyecto. Al abrir una base de la primera etapa, se migra la relación de los fotogramas a sesiones y se conservan sus presentaciones y resultados. Ejecuta una sola instancia de FastAPI. Ambos servidores escuchan en la interfaz local.
 
+El diagnóstico de captura diferida se inicia por separado con `.\.venv-backend\Scripts\python.exe -m backend.app.deferred`. Guarda en la carpeta hermana `Estudio-FER-Diferido`, fuera del repositorio, un PNG por segundo, desde video sintético o desde una cámara autorizada para la prueba técnica personal. Los fotogramas quedan pendientes de procesamiento; este módulo no invoca Py-Feat ni EmotiEffLib. El informe separa la confirmación manual de 60 fotogramas de la única sesión webcam localizada, que registra 59 PNG y una omisión; su correspondencia sigue pendiente de aclarar. [Instrucciones y resultados del diagnóstico](docs/captura-almacenamiento-diferido.md).
+
 ## Pruebas
 
 Desde la raíz del proyecto instala las dependencias de prueba y ejecuta la suite de Python.
@@ -54,6 +56,8 @@ En otra terminal, desde la raíz, ejecuta las pruebas y compila.
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```
+
+El diagnóstico diferido tiene además la suite `node --test tests/deferred_browser.test.mjs` y el ensayo `node tests/deferred_benchmark.mjs --minutes 1`. Requieren su propio servidor, SQLite y directorio de imágenes temporales; sigue la [configuración de pruebas aisladas](docs/captura-almacenamiento-diferido.md#pruebas-con-sqlite-temporal) para dirigirlos al puerto de prueba y conservar intacto el almacén personal. Las pruebas usan vídeo sintético o pistas simuladas, sin activar la cámara física.
 
 ## Reproducir el diagnóstico FER
 
