@@ -8,6 +8,7 @@ from sqlalchemy import inspect, update
 from sqlmodel import SQLModel
 
 from backend.app.api.deferred import router
+from backend.app.api.deferred_results import router as results_router
 from backend.app.database.sqlite import create_tables, open_database
 from backend.app.models import StudySession, utc_now
 from backend.app.models.deferred import DeferredCapture, DeferredFrame
@@ -49,12 +50,14 @@ def create_deferred_app(db_path: Path | None = None, storage_root: Path | None =
                 connection.execute(update(DeferredCapture).where(DeferredCapture.status == "open").values(status="interrupted"))
             application.state.engine = engine
             application.state.storage_root = directory
+            application.state.results_database = database
             yield
         finally:
             engine.dispose()
 
     app = FastAPI(title="Diagnóstico local de captura diferida FER", lifespan=lifespan)
     app.include_router(router)
+    app.include_router(results_router)
 
     @app.get("/", include_in_schema=False)
     def page():

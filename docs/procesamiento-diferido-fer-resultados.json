@@ -1,0 +1,1338 @@
+{
+  "method": "PNG sint\u00e9ticos en SQLite temporal, un worker CPU a la vez",
+  "started_at_utc": "2026-12-05T04:32:30.081531+00:00",
+  "resource_sampling": "Procesos de cada worker cada 1 s. RSS sumado. CPU normalizada por n\u00facleos l\u00f3gicos.",
+  "logical_cpus": 16,
+  "system_ram_mib": 14197.7421875,
+  "trials": [
+    {
+      "run_id": 1,
+      "source": "synthetic",
+      "status": "completed_with_errors",
+      "manifest_sha256": "d308b9d14f38a7be993ee4689dd8246facb131f81649f69323f79a4a3aac0fd2",
+      "selected": 7,
+      "terminal_pairs": 7,
+      "successful_detection_pairs": 5,
+      "usable_emotion_pairs": 3,
+      "verified_input_pairs": 5,
+      "attempts": 14,
+      "elapsed_ms": 14148.278699954972,
+      "last_error": null,
+      "provenance": {
+        "tools": {
+          "pyfeat": {
+            "library": "Py-Feat",
+            "library_version": "2.1.5",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "device": "CPU",
+            "python": "3.11.5",
+            "packages": {
+              "py-feat": "2.1.5",
+              "torch": "2.11.0+cpu",
+              "torchvision": "0.26.0+cpu"
+            },
+            "environment_sha256": "615c77ce59020b5f8f81d16d423b337d65493d982f59e502cfb05cc3b3153582",
+            "weights_sha256": {
+              "face_multitask_v28.safetensors": "e8bf7fe0a1a3d0612dc01213a3151d0a2fe40b4784881aab94000c4bb287992e",
+              "retinaface_r34.safetensors": "f339890a869284bb39dc16ed6f52acc21d74a73d6e419088697e46ee0b54eaf2"
+            },
+            "score_type": "softmax",
+            "labels": [
+              "Neutral",
+              "Happy",
+              "Sad",
+              "Surprise",
+              "Fear",
+              "Disgust",
+              "Anger"
+            ],
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ]
+          },
+          "emotiefflib": {
+            "library": "EmotiEffLib",
+            "library_version": "1.1.1",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "device": "CPU",
+            "python": "3.11.5",
+            "packages": {
+              "emotiefflib": "1.1.1",
+              "onnxruntime": "1.32.0",
+              "opencv-python": "5.0.0.93"
+            },
+            "environment_sha256": "3c19ae97eb949055e84e82515855a573245a60c2e8b5136cfca174d5e3c7cffd",
+            "weights_sha256": {
+              "mbf_va_mtl.onnx": "0323ace52ea6dbe9aa4a909d20933f7b8629c3fb41249e338f4316abf2a4828c",
+              "face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+            },
+            "score_type": "logits",
+            "labels": [
+              "Anger",
+              "Contempt",
+              "Disgust",
+              "Fear",
+              "Happiness",
+              "Neutral",
+              "Sadness",
+              "Surprise"
+            ],
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ]
+          }
+        },
+        "source_sha256": "c07556b0c6e412c34de4d310823f5b935e17aabe6a9f63cf33dfae589149a6b9",
+        "environment": {
+          "os": "Windows",
+          "release": "10",
+          "architecture": "AMD64",
+          "python": "3.11.5",
+          "backend_dependencies": "0b2b2b12739b9edbcecc991749108b18733ca004421bbe831962c18a3a674d7b"
+        },
+        "order": [
+          "pyfeat",
+          "emotiefflib"
+        ],
+        "packet_identity": [
+          "frame_id",
+          "captured_at",
+          "sha256"
+        ],
+        "backend_implementation": "cpython",
+        "fingerprint": "86daa859f02466258fdb7b1021ec9704a0368696613b8f28871706ad5dede715",
+        "git_commit": "22c577db01c3e5c8e186b91c3d06401cfcf1baf6"
+      },
+      "tools": {
+        "pyfeat": {
+          "library": "Py-Feat",
+          "selected": 7,
+          "terminal": 7,
+          "processed": 5,
+          "pending": 0,
+          "ok": 3,
+          "no_face": 1,
+          "multiple_faces": 1,
+          "error": 2,
+          "confirmed_inputs": 5,
+          "initialization_ms": 7211.049399978947,
+          "warmup_ms": 1625.1126999850385,
+          "elapsed_ms": 13372.66749999253,
+          "frames_per_second": 0.37389698053905795,
+          "timings": {
+            "read_ms": {
+              "count": 7,
+              "min": 0.03950000973418355,
+              "median": 0.6422000005841255,
+              "mean": 0.5861285608261824,
+              "p95": 0.8413999457843602,
+              "max": 0.8413999457843602
+            },
+            "validation_ms": {
+              "count": 7,
+              "min": 0.48099993728101254,
+              "median": 0.6025999900884926,
+              "mean": 2.0016428565473428,
+              "p95": 10.46750001842156,
+              "max": 10.46750001842156
+            },
+            "decode_ms": {
+              "count": 5,
+              "min": 1.9377999706193805,
+              "median": 2.153199980966747,
+              "mean": 2.9975999845191836,
+              "p95": 6.1354999779723585,
+              "max": 6.1354999779723585
+            },
+            "detection_ms": {
+              "count": 5,
+              "min": 575.0827000010759,
+              "median": 578.8877999875695,
+              "mean": 582.6407999964431,
+              "p95": 602.6152999838814,
+              "max": 602.6152999838814
+            },
+            "classification_ms": {
+              "count": 5,
+              "min": 218.44680001959205,
+              "median": 219.86229997128248,
+              "mean": 261.74125999677926,
+              "p95": 430.86169997695833,
+              "max": 430.86169997695833
+            },
+            "inference_ms": {
+              "count": 5,
+              "min": 796.4050999726169,
+              "median": 800.2900999854319,
+              "mean": 847.0845799893141,
+              "p95": 1036.364900006447,
+              "max": 1036.364900006447
+            },
+            "execution_ms": {
+              "count": 5,
+              "min": 800.5212999996729,
+              "median": 803.4286000183783,
+              "mean": 851.1906000087038,
+              "p95": 1039.1332000144757,
+              "max": 1039.1332000144757
+            },
+            "worker_ms": {
+              "count": 5,
+              "min": 801.0699999867938,
+              "median": 803.9130000397563,
+              "mean": 851.9008800038137,
+              "p95": 1039.6956999902613,
+              "max": 1039.6956999902613
+            },
+            "ipc_ms": {
+              "count": 5,
+              "min": 0.4844000213779509,
+              "median": 0.5486999871209264,
+              "mean": 0.7102799951098859,
+              "p95": 1.4551000203937292,
+              "max": 1.4551000203937292
+            },
+            "persistence_ms": {
+              "count": 7,
+              "min": 5.056299967691302,
+              "median": 6.353900011163205,
+              "mean": 9.810271415127707,
+              "p95": 20.713799982331693,
+              "max": 20.713799982331693
+            },
+            "total_ms": {
+              "count": 7,
+              "min": 6.546999968122691,
+              "median": 814.0629000263289,
+              "mean": 621.7737999977544,
+              "p95": 1047.3936999915168,
+              "max": 1047.3936999915168
+            }
+          },
+          "stage_runs": [
+            {
+              "tool": "pyfeat",
+              "started_at": "2026-12-05T04:32:33.227843+00:00",
+              "attempted": 7,
+              "status": "completed",
+              "setup_ms": 7211.049399978947,
+              "warmup_ms": 1625.1126999850385,
+              "ended_at": "2026-12-05T04:32:46.600095+00:00",
+              "elapsed_ms": 13372.66749999253
+            }
+          ]
+        },
+        "emotiefflib": {
+          "library": "EmotiEffLib",
+          "selected": 7,
+          "terminal": 7,
+          "processed": 5,
+          "pending": 0,
+          "ok": 3,
+          "no_face": 1,
+          "multiple_faces": 1,
+          "error": 2,
+          "confirmed_inputs": 5,
+          "initialization_ms": 402.81830000458285,
+          "warmup_ms": 39.005399972666055,
+          "elapsed_ms": 763.9283000025898,
+          "frames_per_second": 6.545116865002972,
+          "timings": {
+            "read_ms": {
+              "count": 7,
+              "min": 0.04229997284710407,
+              "median": 0.4971000016666949,
+              "mean": 0.4398999818866806,
+              "p95": 0.5355000030249357,
+              "max": 0.5355000030249357
+            },
+            "validation_ms": {
+              "count": 7,
+              "min": 0.5184999899938703,
+              "median": 0.5932999774813652,
+              "mean": 0.5805714338618729,
+              "p95": 0.646800035610795,
+              "max": 0.646800035610795
+            },
+            "decode_ms": {
+              "count": 5,
+              "min": 1.3509999844245613,
+              "median": 1.5311000170186162,
+              "mean": 3.554499999154359,
+              "p95": 11.76969998050481,
+              "max": 11.76969998050481
+            },
+            "detection_ms": {
+              "count": 5,
+              "min": 12.059200031217188,
+              "median": 12.853800028096884,
+              "mean": 12.80932001536712,
+              "p95": 13.555600016843528,
+              "max": 13.555600016843528
+            },
+            "classification_ms": {
+              "count": 3,
+              "min": 4.708500055130571,
+              "median": 5.68350002868101,
+              "mean": 5.369166688372691,
+              "p95": 5.715499981306493,
+              "max": 5.715499981306493
+            },
+            "inference_ms": {
+              "count": 5,
+              "min": 12.059200031217188,
+              "median": 19.115400034934282,
+              "mean": 16.635120019782335,
+              "p95": 19.635200034826994,
+              "max": 19.635200034826994
+            },
+            "execution_ms": {
+              "count": 5,
+              "min": 13.632799964398146,
+              "median": 20.81820002058521,
+              "mean": 20.468379999510944,
+              "p95": 31.731199997011572,
+              "max": 31.731199997011572
+            },
+            "worker_ms": {
+              "count": 5,
+              "min": 14.03990003746003,
+              "median": 21.286799979861826,
+              "mean": 20.932359993457794,
+              "p95": 32.23979996982962,
+              "max": 32.23979996982962
+            },
+            "ipc_ms": {
+              "count": 5,
+              "min": 0.40710007306188345,
+              "median": 0.4685999592766166,
+              "mean": 0.4639799939468503,
+              "p95": 0.5085999728180468,
+              "max": 0.5085999728180468
+            },
+            "persistence_ms": {
+              "count": 7,
+              "min": 4.262200032826513,
+              "median": 5.273799994029105,
+              "mean": 4.928800003004393,
+              "p95": 5.396699998527765,
+              "max": 5.396699998527765
+            },
+            "total_ms": {
+              "count": 7,
+              "min": 5.509500042535365,
+              "median": 22.548099979758263,
+              "mean": 21.645571429481997,
+              "p95": 39.43020000588149,
+              "max": 39.43020000588149
+            }
+          },
+          "stage_runs": [
+            {
+              "tool": "emotiefflib",
+              "started_at": "2026-12-05T04:32:46.605674+00:00",
+              "attempted": 7,
+              "status": "completed",
+              "setup_ms": 402.81830000458285,
+              "warmup_ms": 39.005399972666055,
+              "ended_at": "2026-12-05T04:32:47.369502+00:00",
+              "elapsed_ms": 763.9283000025898
+            }
+          ]
+        }
+      },
+      "resources": {
+        "pyfeat": {
+          "rss_mib": {
+            "count": 13,
+            "min": 60.015625,
+            "median": 547.19140625,
+            "mean": 520.4050480769231,
+            "p95": 792.37109375,
+            "max": 792.37109375
+          },
+          "cpu_machine_pct": {
+            "count": 12,
+            "min": 5.890634957903112,
+            "median": 6.164091153208053,
+            "mean": 6.151482521258597,
+            "p95": 6.280512546639055,
+            "max": 6.280512546639055
+          }
+        },
+        "emotiefflib": {
+          "rss_mib": {
+            "count": 1,
+            "min": 109.4609375,
+            "median": 109.4609375,
+            "mean": 109.4609375,
+            "p95": 109.4609375,
+            "max": 109.4609375
+          },
+          "cpu_machine_pct": null
+        }
+      },
+      "audit": {
+        "png_valid_before": 5,
+        "verified_originals_unchanged": true,
+        "sqlite_integrity": "ok",
+        "foreign_key_violations": 0,
+        "immediate_frames": 0,
+        "immediate_predictions": 0,
+        "synthetic_cases": [
+          "one_face",
+          "no_face",
+          "multiple_faces",
+          "left",
+          "right"
+        ],
+        "faults_injected": true
+      }
+    },
+    {
+      "run_id": 1,
+      "source": "synthetic",
+      "status": "completed",
+      "manifest_sha256": "c62c613f93cced0c448d88662d7caae74ce3ba9de1ac4768b15bc623c06f3969",
+      "selected": 60,
+      "terminal_pairs": 60,
+      "successful_detection_pairs": 60,
+      "usable_emotion_pairs": 36,
+      "verified_input_pairs": 60,
+      "attempts": 120,
+      "elapsed_ms": 63474.79159996146,
+      "last_error": null,
+      "provenance": {
+        "tools": {
+          "pyfeat": {
+            "library": "Py-Feat",
+            "library_version": "2.1.5",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "device": "CPU",
+            "python": "3.11.5",
+            "packages": {
+              "py-feat": "2.1.5",
+              "torch": "2.11.0+cpu",
+              "torchvision": "0.26.0+cpu"
+            },
+            "environment_sha256": "615c77ce59020b5f8f81d16d423b337d65493d982f59e502cfb05cc3b3153582",
+            "weights_sha256": {
+              "face_multitask_v28.safetensors": "e8bf7fe0a1a3d0612dc01213a3151d0a2fe40b4784881aab94000c4bb287992e",
+              "retinaface_r34.safetensors": "f339890a869284bb39dc16ed6f52acc21d74a73d6e419088697e46ee0b54eaf2"
+            },
+            "score_type": "softmax",
+            "labels": [
+              "Neutral",
+              "Happy",
+              "Sad",
+              "Surprise",
+              "Fear",
+              "Disgust",
+              "Anger"
+            ],
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ]
+          },
+          "emotiefflib": {
+            "library": "EmotiEffLib",
+            "library_version": "1.1.1",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "device": "CPU",
+            "python": "3.11.5",
+            "packages": {
+              "emotiefflib": "1.1.1",
+              "onnxruntime": "1.32.0",
+              "opencv-python": "5.0.0.93"
+            },
+            "environment_sha256": "3c19ae97eb949055e84e82515855a573245a60c2e8b5136cfca174d5e3c7cffd",
+            "weights_sha256": {
+              "mbf_va_mtl.onnx": "0323ace52ea6dbe9aa4a909d20933f7b8629c3fb41249e338f4316abf2a4828c",
+              "face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+            },
+            "score_type": "logits",
+            "labels": [
+              "Anger",
+              "Contempt",
+              "Disgust",
+              "Fear",
+              "Happiness",
+              "Neutral",
+              "Sadness",
+              "Surprise"
+            ],
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ]
+          }
+        },
+        "source_sha256": "c07556b0c6e412c34de4d310823f5b935e17aabe6a9f63cf33dfae589149a6b9",
+        "environment": {
+          "os": "Windows",
+          "release": "10",
+          "architecture": "AMD64",
+          "python": "3.11.5",
+          "backend_dependencies": "0b2b2b12739b9edbcecc991749108b18733ca004421bbe831962c18a3a674d7b"
+        },
+        "order": [
+          "pyfeat",
+          "emotiefflib"
+        ],
+        "packet_identity": [
+          "frame_id",
+          "captured_at",
+          "sha256"
+        ],
+        "backend_implementation": "cpython",
+        "fingerprint": "86daa859f02466258fdb7b1021ec9704a0368696613b8f28871706ad5dede715",
+        "git_commit": "22c577db01c3e5c8e186b91c3d06401cfcf1baf6"
+      },
+      "tools": {
+        "pyfeat": {
+          "library": "Py-Feat",
+          "selected": 60,
+          "terminal": 60,
+          "processed": 60,
+          "pending": 0,
+          "ok": 36,
+          "no_face": 12,
+          "multiple_faces": 12,
+          "error": 0,
+          "confirmed_inputs": 60,
+          "initialization_ms": 7338.689900003374,
+          "warmup_ms": 1677.2748000221327,
+          "elapsed_ms": 61018.571399967186,
+          "frames_per_second": 0.9833071903094779,
+          "timings": {
+            "read_ms": {
+              "count": 60,
+              "min": 0.451600004453212,
+              "median": 0.525100011145696,
+              "mean": 0.5688116711098701,
+              "p95": 0.7318000425584614,
+              "max": 1.2630000128410757
+            },
+            "validation_ms": {
+              "count": 60,
+              "min": 0.5352000007405877,
+              "median": 0.5760000494774431,
+              "mean": 0.7401716575259343,
+              "p95": 0.7441999623551965,
+              "max": 9.209000039845705
+            },
+            "decode_ms": {
+              "count": 60,
+              "min": 1.5722999814897776,
+              "median": 2.1676500036846846,
+              "mean": 2.234575004937748,
+              "p95": 2.6730000390671194,
+              "max": 6.260399997700006
+            },
+            "detection_ms": {
+              "count": 60,
+              "min": 563.062000030186,
+              "median": 576.459200005047,
+              "mean": 576.9777333305683,
+              "p95": 589.014400029555,
+              "max": 593.923199980054
+            },
+            "classification_ms": {
+              "count": 60,
+              "min": 217.10880001774058,
+              "median": 220.9741000260692,
+              "mean": 258.12946666264907,
+              "p95": 411.20410000439733,
+              "max": 415.8688999596052
+            },
+            "inference_ms": {
+              "count": 60,
+              "min": 785.3532999870367,
+              "median": 801.8379500135779,
+              "mean": 837.8596416723061,
+              "p95": 995.9877000073902,
+              "max": 1008.7210000492632
+            },
+            "execution_ms": {
+              "count": 60,
+              "min": 788.4975000051782,
+              "median": 804.8080499866046,
+              "mean": 841.1140666673115,
+              "p95": 998.8278999808244,
+              "max": 1011.7746000178158
+            },
+            "worker_ms": {
+              "count": 60,
+              "min": 789.1484000138007,
+              "median": 805.3991499764379,
+              "mean": 841.6515699956411,
+              "p95": 999.3888000026345,
+              "max": 1012.1977999806404
+            },
+            "ipc_ms": {
+              "count": 60,
+              "min": 0.36040000850334764,
+              "median": 0.5347000260371715,
+              "mean": 0.537503328329573,
+              "p95": 0.7140999659895897,
+              "max": 0.7726000039838254
+            },
+            "persistence_ms": {
+              "count": 60,
+              "min": 5.16780000180006,
+              "median": 17.437350004911423,
+              "mean": 15.370164992054924,
+              "p95": 18.61059997463599,
+              "max": 19.09199997317046
+            },
+            "total_ms": {
+              "count": 60,
+              "min": 803.8092000060715,
+              "median": 823.5808000026736,
+              "mean": 859.1409833345097,
+              "p95": 1017.3365999944508,
+              "max": 1030.7436999864876
+            }
+          },
+          "stage_runs": [
+            {
+              "tool": "pyfeat",
+              "started_at": "2026-12-05T04:32:51.589930+00:00",
+              "attempted": 60,
+              "status": "completed",
+              "setup_ms": 7338.689900003374,
+              "warmup_ms": 1677.2748000221327,
+              "ended_at": "2026-12-05T04:33:52.608701+00:00",
+              "elapsed_ms": 61018.571399967186
+            }
+          ]
+        },
+        "emotiefflib": {
+          "library": "EmotiEffLib",
+          "selected": 60,
+          "terminal": 60,
+          "processed": 60,
+          "pending": 0,
+          "ok": 36,
+          "no_face": 12,
+          "multiple_faces": 12,
+          "error": 0,
+          "confirmed_inputs": 60,
+          "initialization_ms": 403.27569999499246,
+          "warmup_ms": 39.288399973884225,
+          "elapsed_ms": 2444.93350002449,
+          "frames_per_second": 24.540544763037115,
+          "timings": {
+            "read_ms": {
+              "count": 60,
+              "min": 0.4550999728962779,
+              "median": 0.4971000016666949,
+              "mean": 0.506781666384389,
+              "p95": 0.6003000307828188,
+              "max": 0.6056000129319727
+            },
+            "validation_ms": {
+              "count": 60,
+              "min": 0.5359999486245215,
+              "median": 0.5814500036649406,
+              "mean": 0.6081333364515255,
+              "p95": 0.7473999285139143,
+              "max": 0.8645000052638352
+            },
+            "decode_ms": {
+              "count": 60,
+              "min": 1.2713999603874981,
+              "median": 1.7143500153906643,
+              "mean": 1.9733900000574067,
+              "p95": 2.55730003118515,
+              "max": 12.009099998977035
+            },
+            "detection_ms": {
+              "count": 60,
+              "min": 12.02599995303899,
+              "median": 12.91605003643781,
+              "mean": 13.018506670293087,
+              "p95": 13.865799992345273,
+              "max": 14.133399992715567
+            },
+            "classification_ms": {
+              "count": 36,
+              "min": 4.131799971219152,
+              "median": 5.236150027485564,
+              "mean": 5.249677778920159,
+              "p95": 6.183499994222075,
+              "max": 7.147599942982197
+            },
+            "inference_ms": {
+              "count": 60,
+              "min": 12.197199976071715,
+              "median": 18.238899996504188,
+              "mean": 16.752071670877438,
+              "p95": 20.415999984834343,
+              "max": 21.683499973732978
+            },
+            "execution_ms": {
+              "count": 60,
+              "min": 14.085999981034547,
+              "median": 20.481400017160922,
+              "mean": 19.061898336318944,
+              "p95": 22.848699998576194,
+              "max": 31.67799999937415
+            },
+            "worker_ms": {
+              "count": 60,
+              "min": 14.4766999874264,
+              "median": 20.910899998852983,
+              "mean": 19.513475003380638,
+              "p95": 23.31459999550134,
+              "max": 32.15350001119077
+            },
+            "ipc_ms": {
+              "count": 60,
+              "min": 0.3722999827004969,
+              "median": 0.4343999898992479,
+              "mean": 0.45157666706169647,
+              "p95": 0.5501999403350055,
+              "max": 0.6138999597169459
+            },
+            "persistence_ms": {
+              "count": 60,
+              "min": 4.407300031743944,
+              "median": 5.164600006537512,
+              "mean": 5.271635000826791,
+              "p95": 6.024500005878508,
+              "max": 6.881600013002753
+            },
+            "total_ms": {
+              "count": 60,
+              "min": 21.2286000023596,
+              "median": 27.886550029506907,
+              "mean": 26.682581670077827,
+              "p95": 30.560199986211956,
+              "max": 39.007100043818355
+            }
+          },
+          "stage_runs": [
+            {
+              "tool": "emotiefflib",
+              "started_at": "2026-12-05T04:33:52.613994+00:00",
+              "attempted": 60,
+              "status": "completed",
+              "setup_ms": 403.27569999499246,
+              "warmup_ms": 39.288399973884225,
+              "ended_at": "2026-12-05T04:33:55.059530+00:00",
+              "elapsed_ms": 2444.93350002449
+            }
+          ]
+        }
+      },
+      "resources": {
+        "pyfeat": {
+          "rss_mib": {
+            "count": 60,
+            "min": 57.2578125,
+            "median": 780.66015625,
+            "mean": 726.362109375,
+            "p95": 802.27734375,
+            "max": 803.4765625
+          },
+          "cpu_machine_pct": {
+            "count": 59,
+            "min": 5.68644668668794,
+            "median": 6.070350314250244,
+            "mean": 6.060138079889952,
+            "p95": 6.255596391217103,
+            "max": 6.257958428644998
+          }
+        },
+        "emotiefflib": {
+          "rss_mib": {
+            "count": 2,
+            "min": 132.2734375,
+            "median": 133.2734375,
+            "mean": 133.2734375,
+            "p95": 134.2734375,
+            "max": 134.2734375
+          },
+          "cpu_machine_pct": {
+            "count": 1,
+            "min": 61.312088456113656,
+            "median": 61.312088456113656,
+            "mean": 61.312088456113656,
+            "p95": 61.312088456113656,
+            "max": 61.312088456113656
+          }
+        }
+      },
+      "audit": {
+        "png_valid_before": 60,
+        "verified_originals_unchanged": true,
+        "sqlite_integrity": "ok",
+        "foreign_key_violations": 0,
+        "immediate_frames": 0,
+        "immediate_predictions": 0,
+        "synthetic_cases": [
+          "one_face",
+          "no_face",
+          "multiple_faces",
+          "left",
+          "right"
+        ],
+        "faults_injected": false
+      }
+    },
+    {
+      "run_id": 1,
+      "source": "synthetic",
+      "status": "completed",
+      "manifest_sha256": "330e7d0920e434eb17402a7e5deeec81d29fd1199c2936ffde154fc6994e7554",
+      "selected": 300,
+      "terminal_pairs": 300,
+      "successful_detection_pairs": 300,
+      "usable_emotion_pairs": 180,
+      "verified_input_pairs": 300,
+      "attempts": 600,
+      "elapsed_ms": 279947.28389999364,
+      "last_error": null,
+      "provenance": {
+        "tools": {
+          "pyfeat": {
+            "library": "Py-Feat",
+            "library_version": "2.1.5",
+            "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+            "device": "CPU",
+            "python": "3.11.5",
+            "packages": {
+              "py-feat": "2.1.5",
+              "torch": "2.11.0+cpu",
+              "torchvision": "0.26.0+cpu"
+            },
+            "environment_sha256": "615c77ce59020b5f8f81d16d423b337d65493d982f59e502cfb05cc3b3153582",
+            "weights_sha256": {
+              "face_multitask_v28.safetensors": "e8bf7fe0a1a3d0612dc01213a3151d0a2fe40b4784881aab94000c4bb287992e",
+              "retinaface_r34.safetensors": "f339890a869284bb39dc16ed6f52acc21d74a73d6e419088697e46ee0b54eaf2"
+            },
+            "score_type": "softmax",
+            "labels": [
+              "Neutral",
+              "Happy",
+              "Sad",
+              "Surprise",
+              "Fear",
+              "Disgust",
+              "Anger"
+            ],
+            "input_transforms": [
+              "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+              "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+              "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+            ]
+          },
+          "emotiefflib": {
+            "library": "EmotiEffLib",
+            "library_version": "1.1.1",
+            "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+            "device": "CPU",
+            "python": "3.11.5",
+            "packages": {
+              "emotiefflib": "1.1.1",
+              "onnxruntime": "1.32.0",
+              "opencv-python": "5.0.0.93"
+            },
+            "environment_sha256": "3c19ae97eb949055e84e82515855a573245a60c2e8b5136cfca174d5e3c7cffd",
+            "weights_sha256": {
+              "mbf_va_mtl.onnx": "0323ace52ea6dbe9aa4a909d20933f7b8629c3fb41249e338f4316abf2a4828c",
+              "face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+            },
+            "score_type": "logits",
+            "labels": [
+              "Anger",
+              "Contempt",
+              "Disgust",
+              "Fear",
+              "Happiness",
+              "Neutral",
+              "Sadness",
+              "Surprise"
+            ],
+            "input_transforms": [
+              "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+              "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+              "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+              "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+              "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+            ]
+          }
+        },
+        "source_sha256": "c07556b0c6e412c34de4d310823f5b935e17aabe6a9f63cf33dfae589149a6b9",
+        "environment": {
+          "os": "Windows",
+          "release": "10",
+          "architecture": "AMD64",
+          "python": "3.11.5",
+          "backend_dependencies": "0b2b2b12739b9edbcecc991749108b18733ca004421bbe831962c18a3a674d7b"
+        },
+        "order": [
+          "pyfeat",
+          "emotiefflib"
+        ],
+        "packet_identity": [
+          "frame_id",
+          "captured_at",
+          "sha256"
+        ],
+        "backend_implementation": "cpython",
+        "fingerprint": "86daa859f02466258fdb7b1021ec9704a0368696613b8f28871706ad5dede715",
+        "git_commit": "22c577db01c3e5c8e186b91c3d06401cfcf1baf6"
+      },
+      "tools": {
+        "pyfeat": {
+          "library": "Py-Feat",
+          "selected": 300,
+          "terminal": 300,
+          "processed": 300,
+          "pending": 0,
+          "ok": 180,
+          "no_face": 60,
+          "multiple_faces": 60,
+          "error": 0,
+          "confirmed_inputs": 300,
+          "initialization_ms": 7622.343499970157,
+          "warmup_ms": 1631.0651999665424,
+          "elapsed_ms": 269816.999200033,
+          "frames_per_second": 1.111864711598806,
+          "timings": {
+            "read_ms": {
+              "count": 300,
+              "min": 0.417600036598742,
+              "median": 0.47815003199502826,
+              "mean": 0.4966680008995657,
+              "p95": 0.6280000088736415,
+              "max": 0.9062999743036926
+            },
+            "validation_ms": {
+              "count": 300,
+              "min": 0.5186000489629805,
+              "median": 0.5629000079352409,
+              "mean": 0.6244253318679208,
+              "p95": 0.8000999805517495,
+              "max": 10.15350001398474
+            },
+            "decode_ms": {
+              "count": 300,
+              "min": 1.3149000005796552,
+              "median": 2.006450027693063,
+              "mean": 2.035325335067076,
+              "p95": 2.6026000268757343,
+              "max": 5.926900019403547
+            },
+            "detection_ms": {
+              "count": 300,
+              "min": 562.2466000495479,
+              "median": 574.6252999815624,
+              "mean": 580.1613903342513,
+              "p95": 610.3943000198342,
+              "max": 773.4721000306308
+            },
+            "classification_ms": {
+              "count": 300,
+              "min": 216.0621999646537,
+              "median": 219.93505000136793,
+              "mean": 260.254659333926,
+              "p95": 405.0456000259146,
+              "max": 509.8371999920346
+            },
+            "inference_ms": {
+              "count": 300,
+              "min": 782.8502000193112,
+              "median": 798.1886000197846,
+              "mean": 843.232085663864,
+              "p95": 992.285099986475,
+              "max": 1270.0123999966308
+            },
+            "execution_ms": {
+              "count": 300,
+              "min": 786.0746000078507,
+              "median": 801.1334500042722,
+              "mean": 846.2940000003437,
+              "p95": 995.091599994339,
+              "max": 1273.4008999541402
+            },
+            "worker_ms": {
+              "count": 300,
+              "min": 786.6048000287265,
+              "median": 801.6196500102524,
+              "mean": 846.7864446673775,
+              "p95": 995.7188999978825,
+              "max": 1273.983200022485
+            },
+            "ipc_ms": {
+              "count": 300,
+              "min": 0.33109996002167463,
+              "median": 0.47354993876069784,
+              "mean": 0.49244466703385115,
+              "p95": 0.6426000036299229,
+              "max": 1.0358000872656703
+            },
+            "persistence_ms": {
+              "count": 300,
+              "min": 4.7144999844022095,
+              "median": 17.061100021237507,
+              "mean": 14.06278666749131,
+              "p95": 18.707300012465566,
+              "max": 21.518399997148663
+            },
+            "total_ms": {
+              "count": 300,
+              "min": 795.5237000132911,
+              "median": 820.1722499798052,
+              "mean": 862.7986743334137,
+              "p95": 1011.6135000134818,
+              "max": 1282.737800036557
+            }
+          },
+          "stage_runs": [
+            {
+              "tool": "pyfeat",
+              "started_at": "2026-12-05T04:34:03.224645+00:00",
+              "attempted": 300,
+              "status": "completed",
+              "setup_ms": 7622.343499970157,
+              "warmup_ms": 1631.0651999665424,
+              "ended_at": "2026-12-05T04:38:33.042157+00:00",
+              "elapsed_ms": 269816.999200033
+            }
+          ]
+        },
+        "emotiefflib": {
+          "library": "EmotiEffLib",
+          "selected": 300,
+          "terminal": 300,
+          "processed": 300,
+          "pending": 0,
+          "ok": 180,
+          "no_face": 60,
+          "multiple_faces": 60,
+          "error": 0,
+          "confirmed_inputs": 300,
+          "initialization_ms": 405.628600041382,
+          "warmup_ms": 41.525900014676154,
+          "elapsed_ms": 10116.919799998868,
+          "frames_per_second": 29.653294276389694,
+          "timings": {
+            "read_ms": {
+              "count": 300,
+              "min": 0.4543000250123441,
+              "median": 0.5079499969724566,
+              "mean": 0.5134163302136585,
+              "p95": 0.5972000071778893,
+              "max": 0.6719999946653843
+            },
+            "validation_ms": {
+              "count": 300,
+              "min": 0.5139000131748617,
+              "median": 0.5694999999832362,
+              "mean": 0.5844240005050475,
+              "p95": 0.6708999862894416,
+              "max": 0.8611000375822186
+            },
+            "decode_ms": {
+              "count": 300,
+              "min": 1.20749999769032,
+              "median": 1.801749982405454,
+              "mean": 1.9036833313293755,
+              "p95": 2.6271999813616276,
+              "max": 12.363399961031973
+            },
+            "detection_ms": {
+              "count": 300,
+              "min": 11.884099978487939,
+              "median": 12.87725000292994,
+              "mean": 12.955384332259806,
+              "p95": 14.117699989583343,
+              "max": 16.200800018850714
+            },
+            "classification_ms": {
+              "count": 180,
+              "min": 3.999600012321025,
+              "median": 4.967099986970425,
+              "mean": 5.046896111970353,
+              "p95": 6.068899994716048,
+              "max": 6.82140002027154
+            },
+            "inference_ms": {
+              "count": 300,
+              "min": 12.119900027755648,
+              "median": 18.1163499946706,
+              "mean": 16.589538999445114,
+              "p95": 20.229600020684302,
+              "max": 23.49669998511672
+            },
+            "execution_ms": {
+              "count": 300,
+              "min": 13.580000028014183,
+              "median": 20.37425001617521,
+              "mean": 18.92173600111467,
+              "p95": 22.90559996617958,
+              "max": 32.580899947788566
+            },
+            "worker_ms": {
+              "count": 300,
+              "min": 13.988499995321035,
+              "median": 20.794349984498695,
+              "mean": 19.358383668004535,
+              "p95": 23.31880002748221,
+              "max": 33.02550001535565
+            },
+            "ipc_ms": {
+              "count": 300,
+              "min": 0.3529000096023083,
+              "median": 0.43024998740293086,
+              "mean": 0.43664766688986373,
+              "p95": 0.5125000607222319,
+              "max": 0.5925999721512198
+            },
+            "persistence_ms": {
+              "count": 300,
+              "min": 4.388100001960993,
+              "median": 5.185450019780546,
+              "mean": 5.29740533248211,
+              "p95": 6.301799963694066,
+              "max": 10.552999970968813
+            },
+            "total_ms": {
+              "count": 300,
+              "min": 20.795500022359192,
+              "median": 27.625749993603677,
+              "mean": 26.552226668184932,
+              "p95": 30.946600018069148,
+              "max": 39.6696999669075
+            }
+          },
+          "stage_runs": [
+            {
+              "tool": "emotiefflib",
+              "started_at": "2026-12-05T04:38:33.047479+00:00",
+              "attempted": 300,
+              "status": "completed",
+              "setup_ms": 405.628600041382,
+              "warmup_ms": 41.525900014676154,
+              "ended_at": "2026-12-05T04:38:43.164043+00:00",
+              "elapsed_ms": 10116.919799998868
+            }
+          ]
+        }
+      },
+      "resources": {
+        "pyfeat": {
+          "rss_mib": {
+            "count": 265,
+            "min": 56.703125,
+            "median": 797.62109375,
+            "mean": 782.9987470518868,
+            "p95": 813.7265625,
+            "max": 821.44921875
+          },
+          "cpu_machine_pct": {
+            "count": 264,
+            "min": 5.7083914706350205,
+            "median": 6.068233516199034,
+            "mean": 6.053591448143378,
+            "p95": 6.197848064450919,
+            "max": 6.418831752971162
+          }
+        },
+        "emotiefflib": {
+          "rss_mib": {
+            "count": 10,
+            "min": 36.5234375,
+            "median": 135.69140625,
+            "mean": 126.221875,
+            "p95": 139.1953125,
+            "max": 139.1953125
+          },
+          "cpu_machine_pct": {
+            "count": 9,
+            "min": 49.88333010552254,
+            "median": 57.4396556450967,
+            "mean": 56.73193984862961,
+            "p95": 60.73450716315083,
+            "max": 60.73450716315083
+          }
+        }
+      },
+      "audit": {
+        "png_valid_before": 300,
+        "verified_originals_unchanged": true,
+        "sqlite_integrity": "ok",
+        "foreign_key_violations": 0,
+        "immediate_frames": 0,
+        "immediate_predictions": 0,
+        "synthetic_cases": [
+          "one_face",
+          "no_face",
+          "multiple_faces",
+          "left",
+          "right"
+        ],
+        "faults_injected": false
+      }
+    }
+  ],
+  "final_cli_validation": {
+    "change_after_performance_trials": "Consulta frames en solo lectura.",
+    "selected": 7,
+    "terminal_pairs": 7,
+    "verified_input_pairs": 5,
+    "usable_emotion_pairs": 3,
+    "status": "completed_with_errors",
+    "manifest_sha256": "f4281da55a7a6b5746a4a9c0b12a3b26f68f51338a217ee891a5dbe2be482ee1",
+    "provenance": {
+      "tools": {
+        "pyfeat": {
+          "library": "Py-Feat",
+          "library_version": "2.1.5",
+          "model": "2.1.5 / Detectorv2 v28 + RetinaFace R34 / PyTorch CPU",
+          "device": "CPU",
+          "python": "3.11.5",
+          "packages": {
+            "py-feat": "2.1.5",
+            "torch": "2.11.0+cpu",
+            "torchvision": "0.26.0+cpu"
+          },
+          "environment_sha256": "615c77ce59020b5f8f81d16d423b337d65493d982f59e502cfb05cc3b3153582",
+          "weights_sha256": {
+            "face_multitask_v28.safetensors": "e8bf7fe0a1a3d0612dc01213a3151d0a2fe40b4784881aab94000c4bb287992e",
+            "retinaface_r34.safetensors": "f339890a869284bb39dc16ed6f52acc21d74a73d6e419088697e46ee0b54eaf2"
+          },
+          "score_type": "softmax",
+          "labels": [
+            "Neutral",
+            "Happy",
+            "Sad",
+            "Surprise",
+            "Fear",
+            "Disgust",
+            "Anger"
+          ],
+          "input_transforms": [
+            "Decodificar el archivo original a RGB uint8 y entregar el tensor CHW a Detectorv2.",
+            "RetinaFace localiza el rostro; Detectorv2 aplica un recorte cuadrado de 256 \u00d7 256 con padding.",
+            "El modelo aplica su preprocesamiento interno a 224 \u00d7 224. Identidad desactivada."
+          ]
+        },
+        "emotiefflib": {
+          "library": "EmotiEffLib",
+          "library_version": "1.1.1",
+          "model": "1.1.1 / mbf_va_mtl ONNX CPU + YuNet 2023mar",
+          "device": "CPU",
+          "python": "3.11.5",
+          "packages": {
+            "emotiefflib": "1.1.1",
+            "onnxruntime": "1.32.0",
+            "opencv-python": "5.0.0.93"
+          },
+          "environment_sha256": "3c19ae97eb949055e84e82515855a573245a60c2e8b5136cfca174d5e3c7cffd",
+          "weights_sha256": {
+            "mbf_va_mtl.onnx": "0323ace52ea6dbe9aa4a909d20933f7b8629c3fb41249e338f4316abf2a4828c",
+            "face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+          },
+          "score_type": "logits",
+          "labels": [
+            "Anger",
+            "Contempt",
+            "Disgust",
+            "Fear",
+            "Happiness",
+            "Neutral",
+            "Sadness",
+            "Surprise"
+          ],
+          "input_transforms": [
+            "Decodificar PNG a RGB uint8; convertir a BGR solo para YuNet 2023mar (OpenCV CPU).",
+            "YuNet a tama\u00f1o original: umbral 0.70, NMS 0.30, topK 5000; se exige un solo rostro.",
+            "Recorte RGB cuadrado 1.2\u00d7, centrado, con relleno negro en los bordes y sin alineaci\u00f3n.",
+            "Redimensionar a 112 \u00d7 112 con OpenCV; dividir por 255 y normalizar con media y DE 0.5.",
+            "Convertir HWC a NCHW float32 para ONNX; conservar los logits originales de las ocho clases."
+          ]
+        }
+      },
+      "source_sha256": "f98853ba069041acb62e51e3db9976fab2983d6f54f02ae173140a9a4e4b8bed",
+      "environment": {
+        "os": "Windows",
+        "release": "10",
+        "architecture": "AMD64",
+        "python": "3.11.5",
+        "backend_dependencies": "0b2b2b12739b9edbcecc991749108b18733ca004421bbe831962c18a3a674d7b"
+      },
+      "order": [
+        "pyfeat",
+        "emotiefflib"
+      ],
+      "packet_identity": [
+        "frame_id",
+        "captured_at",
+        "sha256"
+      ],
+      "backend_implementation": "cpython",
+      "fingerprint": "6140b0f3f0311c0f0c82ee69e90fee7245e5ab0a51881a613eb2a1b4771499fd",
+      "git_commit": "22c577db01c3e5c8e186b91c3d06401cfcf1baf6"
+    },
+    "audit": {
+      "png_valid_before": 5,
+      "verified_originals_unchanged": true,
+      "sqlite_integrity": "ok",
+      "foreign_key_violations": 0,
+      "immediate_frames": 0,
+      "immediate_predictions": 0,
+      "synthetic_cases": [
+        "one_face",
+        "no_face",
+        "multiple_faces",
+        "left",
+        "right"
+      ],
+      "faults_injected": true
+    }
+  },
+  "regression": {
+    "backend_tests_passed": 37,
+    "frontend_tests_passed_on_repeat": 10,
+    "deferred_browser_tests_passed": 7,
+    "production_build": "passed",
+    "dependency_checks": [
+      "backend",
+      "pyfeat",
+      "emotiefflib"
+    ],
+    "fer_probes_passed": [
+      "tests.fer_probe",
+      "tests.stage2_probe"
+    ],
+    "capture_interrupted_trial": {
+      "opportunities": 60,
+      "stored": 28,
+      "skipped": 32,
+      "maximum_observed_interval_ms": 602386.2
+    },
+    "capture_repeat_1_fps": {
+      "opportunities": 60,
+      "stored": 60,
+      "errors": 0,
+      "skipped": 0,
+      "observed_interval_mean_ms": 999.78,
+      "verified_hashes": 60
+    }
+  }
+}
