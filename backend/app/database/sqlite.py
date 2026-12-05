@@ -22,7 +22,8 @@ def open_database(path: Path) -> Engine:
 
 
 def create_tables(engine: Engine) -> None:
-    SQLModel.metadata.create_all(engine)
+    SQLModel.metadata.create_all(engine, tables=[table for table in SQLModel.metadata.sorted_tables
+                                                if not table.info.get("deferred_diagnostic")])
     migrate_capture_schema(engine)
     with engine.begin() as connection:
         connection.exec_driver_sql("BEGIN IMMEDIATE")

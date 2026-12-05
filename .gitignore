@@ -78,6 +78,7 @@ id_ed25519*
 # Datos locales: los datos reales deben permanecer fuera del proyecto
 /data/*
 !/data/.gitkeep
+Estudio-FER-Diferido/
 participants/
 participantes/
 sessions/
@@ -135,6 +136,9 @@ respaldos/
 
 # Referencia original local; se conservan los recursos activos ya revisados
 /design-reference/
+
+# Entregables técnicos locales excluidos expresamente de la publicación
+ENTREGABLE_2.[6-9]_INFORME_TECNICO*
 
 # Medios excluidos por defecto. Solo se permiten imágenes revisadas,
 # sintéticas o de interfaz sin cámara activa; no añadas excepciones para datos reales.

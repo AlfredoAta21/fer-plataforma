@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diagnóstico de captura diferida · Estudio FER</title>
+    <style>
+      :root { font: 16px system-ui, sans-serif; color: #23364c; background: #edf2f6; }
+      main { max-width: 46rem; padding: 2rem 1.25rem; margin: auto; }
+      h1 { font-size: 1.8rem; }
+      video { display: block; width: 100%; max-width: 640px; aspect-ratio: 4 / 3; object-fit: contain; background: #dbe5ee; border-radius: .65rem; }
+      .controls { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0; }
+      button, select { font: inherit; padding: .55rem .85rem; border-radius: .4rem; }
+      button { background: #335270; color: #fff; border: 1px solid #335270; }
+      button:disabled { opacity: .6; }
+      #status { font-variant-numeric: tabular-nums; }
+      .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .55rem; }
+      .metrics div { padding: .7rem .85rem; border: 1px solid #d4dee7; border-radius: .45rem; background: #f8fbfd; }
+      .metrics dt { font-size: .875rem; }
+      .metrics dd { margin: .25rem 0 0; font-weight: bold; font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Diagnóstico de captura diferida</h1>
+      <p>Prueba técnica personal. Se guarda un PNG por segundo, hasta 640 × 480.</p>
+      <p>
+        <label for="source">Fuente de captura</label>
+        <select id="source"><option value="webcam" selected>Cámara web</option><option value="synthetic">Video sintético</option></select>
+      </p>
+      <p><label><input id="consent" type="checkbox" autocomplete="off"> <span id="consent-text">Autorizo el uso de mi cámara y el almacenamiento local de imágenes faciales para esta prueba técnica personal.</span></label></p>
+      <div class="controls">
+        <button id="activate" disabled>Activar cámara</button>
+        <button id="deactivate" disabled>Apagar cámara</button>
+      </div>
+      <video id="preview" autoplay muted playsinline aria-label="Vista previa"></video>
+      <p id="preview-status" aria-live="polite">Cámara apagada.</p>
+      <label for="duration">Duración</label>
+      <select id="duration"><option value="1">1 minuto</option><option value="5">5 minutos</option><option value="10">10 minutos</option></select>
+      <div class="controls"><button id="start" disabled>Iniciar prueba</button><button id="stop" disabled>Terminar captura</button></div>
+      <p id="status" role="status">En espera.</p>
+      <dl class="metrics" aria-label="Contadores de la sesión">
+        <div><dt>Capturados</dt><dd id="captured-count">0</dd></div>
+        <div><dt>Enviados</dt><dd id="sent-count">0</dd></div>
+        <div><dt>Almacenados</dt><dd id="stored-count">0</dd></div>
+        <div><dt>Omisiones</dt><dd id="skipped-count">0</dd></div>
+        <div><dt>Errores de captura</dt><dd id="error-count">0</dd></div>
+        <div><dt>Espacio utilizado</dt><dd id="bytes-used">0 B</dd></div>
+      </dl>
+    </main>
+    <script type="module" src="/diagnostico-diferido.js"></script>
+  </body>
+</html>
