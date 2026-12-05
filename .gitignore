@@ -79,6 +79,8 @@ id_ed25519*
 /data/*
 !/data/.gitkeep
 Estudio-FER-Diferido/
+Estudio-FER-Datos/
+Estudio-FER-Estimulos/
 participants/
 participantes/
 sessions/

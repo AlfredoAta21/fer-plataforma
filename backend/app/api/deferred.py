@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.app.models import Participant, Presentation, StudySession, utc_now
 from backend.app.models.deferred import DeferredCapture, DeferredFrame
+from backend.app.models.stimulus_playback import StimulusPlayback
 from backend.app.schemas.deferred import CaptureCounts, DeferredCaptureRead, DeferredFrameRead, DiagnosticConsent
 from backend.app.services import deferred_storage as storage
 from backend.app.services.frames import SharedFrame
@@ -112,16 +113,27 @@ def get_frame(session_id: int, frame_id: UUID, request: Request) -> DeferredFram
         return frame_read(frame, run)
 
 
-def record_frame(request: Request, frame: DeferredFrame, original: SharedFrame) -> DeferredFrameRead:
+def record_frame(request: Request, frame: DeferredFrame, original: SharedFrame, *,
+                 registration_id: UUID | None = None) -> DeferredFrameRead:
     try:
         with Session(request.app.state.engine) as db:
             db.connection().exec_driver_sql("BEGIN IMMEDIATE")
             run, study = require_capture(db, frame.session_id)
+            if registration_id is not None:
+                playback = db.get(StimulusPlayback, study.id)
+                if study.registration_id != str(registration_id) or playback is None:
+                    raise HTTPException(404, "Presentación no encontrada.")
+                if frame.presentation_id != playback.presentation_id:
+                    raise HTTPException(422, "El fotograma no corresponde a la presentación.")
+                if (frame.stimulus_ms is None or not frame.sequence * 1000 <= frame.stimulus_ms < (frame.sequence + 1) * 1000
+                        or frame.stimulus_ms > playback.duration_ms + 250):
+                    raise HTTPException(422, "El tiempo del fotograma no corresponde a la oportunidad de captura.")
             previous = db.get(DeferredFrame, frame.id)
             if previous is not None:
                 immutable = ("session_id", "presentation_id", "sequence", "captured_at", "sha256", "width", "height",
                              "observed_interval_ms")
-                if any(getattr(previous, key) != getattr(frame, key) for key in immutable):
+                if (any(getattr(previous, key) != getattr(frame, key) for key in immutable)
+                        or registration_id is not None and previous.stimulus_ms != frame.stimulus_ms):
                     raise HTTPException(409, "El identificador ya corresponde a otro fotograma.")
                 storage.checked_frame_path(request.app.state.storage_root, previous, study.participant_id)
                 storage.store_original(request.app.state.storage_root, previous.relative_path, original.original, frame.sha256)
@@ -137,9 +149,10 @@ def record_frame(request: Request, frame: DeferredFrame, original: SharedFrame) 
                 presentation = db.get(Presentation, frame.presentation_id)
                 if presentation is None or presentation.session_id != frame.session_id:
                     raise HTTPException(422, "La presentación no pertenece a esta sesión.")
-                frame.stimulus_ms = (frame.captured_at - presentation.started_at).total_seconds() * 1000
-                if frame.stimulus_ms < 0:
-                    raise HTTPException(422, "La captura precede al inicio de la presentación.")
+                if registration_id is None:
+                    frame.stimulus_ms = (frame.captured_at - presentation.started_at).total_seconds() * 1000
+                    if frame.stimulus_ms < 0:
+                        raise HTTPException(422, "La captura precede al inicio de la presentación.")
             frame.relative_path = storage.frame_path(study.participant_id, frame.session_id, frame.presentation_id, frame.id)
             db.add(frame)
             db.flush()
@@ -173,6 +186,14 @@ async def upload_frame(
     x_observed_interval_ms: Annotated[float | None, Header(ge=0, le=86_400_000)] = None,
     x_presentation_id: Annotated[int | None, Header(gt=0)] = None,
 ) -> DeferredFrameRead:
+    frame, original = await read_png(request, session_id, frame_id, x_frame_sha256, x_captured_at,
+                                     x_frame_width, x_frame_height, x_sequence, x_observed_interval_ms, x_presentation_id)
+    return await run_in_threadpool(record_frame, request, frame, original)
+
+
+async def read_png(request: Request, session_id: int, frame_id: UUID, x_frame_sha256: str, x_captured_at: datetime,
+                   x_frame_width: int, x_frame_height: int, x_sequence: int, x_observed_interval_ms: float | None,
+                   x_presentation_id: int | None) -> tuple[DeferredFrame, SharedFrame]:
     if request.headers.get("content-type") != "image/png":
         raise HTTPException(415, "Envía el PNG original como image/png.")
     if x_captured_at.utcoffset() is None:
@@ -200,7 +221,7 @@ async def upload_frame(
                           sequence=x_sequence, captured_at=timestamp, sha256=original.sha256,
                           width=x_frame_width, height=x_frame_height, observed_interval_ms=x_observed_interval_ms,
                           size_bytes=len(original.original), storage_ms=0)
-    return await run_in_threadpool(record_frame, request, frame, original)
+    return frame, original
 
 
 @router.get("/audit")

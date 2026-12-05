@@ -35,7 +35,7 @@ class CaptureCounts(BaseModel):
     errors: Count
     omissions: Annotated[list[OmittedOpportunity], Field(max_length=600)] | None = None
     failures: Annotated[list[CaptureFailure], Field(max_length=600)] | None = None
-    stop_reason: Literal["camera_disconnected", "page_hidden", "page_closed"] | None = None
+    stop_reason: Literal["camera_disconnected", "page_hidden", "page_closed", "playback_interrupted"] | None = None
 
     @model_validator(mode="after")
     def check_totals(self):

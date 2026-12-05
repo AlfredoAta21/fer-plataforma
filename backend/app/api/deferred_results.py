@@ -1,11 +1,12 @@
 from contextlib import contextmanager
 from ipaddress import ip_address
 from pathlib import Path
+from string import Template
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from sqlalchemy import inspect
 from sqlalchemy.exc import OperationalError
 from sqlmodel import Session
@@ -78,8 +79,13 @@ def require_run(db: Session, run_id: int) -> ProcessingRun:
 
 
 @router.get("/resultados", include_in_schema=False)
-def results_page():
-    return FileResponse(PAGE / "resultados.html", headers=HEADERS)
+def results_page(request: Request):
+    if getattr(request.app.state, "experimental_results", False):
+        url, label = "http://127.0.0.1:5173/", "Plataforma experimental"
+    else:
+        url, label = "/", "Diagnóstico de captura"
+    page = Template((PAGE / "resultados.html").read_text(encoding="utf-8"))
+    return HTMLResponse(page.substitute(home_url=url, home_label=label), headers=HEADERS)
 
 
 @router.get("/resultados/recursos/{asset}", include_in_schema=False)

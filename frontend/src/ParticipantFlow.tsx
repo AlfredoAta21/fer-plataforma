@@ -6,8 +6,10 @@ import { CameraCard, PreparationChecks } from './Preparation'
 import { Arrow, BackButton, Notice, PageTop } from './StudyLayout'
 import { FeatureIcon, StudyIllustration } from './StudyIllustration'
 import { useCamera } from './useCamera'
+import StimulusScreen from './StimulusScreen'
+import { pilotAvailable } from './stimulusPlayback'
 
-const routes = ['bienvenida', 'consentimiento', 'identificacion', 'preparacion'] as const
+const routes = ['bienvenida', 'consentimiento', 'identificacion', 'preparacion', 'estimulo'] as const
 type Route = typeof routes[number]
 
 const features = [
@@ -179,8 +181,15 @@ function PreparationScreen({ study, closing, error, close, reset }: {
   study: Registration; closing: boolean; error: string; close: () => void; reset: () => void
 }) {
   const camera = useCamera()
+  const [pilot, setPilot] = useState<boolean>()
+  useEffect(() => {
+    let active = true
+    pilotAvailable().then((enabled) => { if (active) setPilot(enabled) })
+      .catch(() => { if (active) setPilot(false) })
+    return () => { active = false }
+  }, [])
   const instructions = [
-    ['Observa los videos', 'Esta indicación se aplicará cuando se incorporen los estímulos al estudio.'],
+    ['Observa los videos', pilot ? 'Mira el video con el sonido activado.' : 'Esta indicación se aplicará cuando se incorporen los estímulos al estudio.'],
     ['Mantén tu rostro visible', 'Colócate frente a la computadora de manera cómoda y natural.'],
     ['Comprueba la iluminación', 'Procura que la luz permita distinguir tu rostro en la vista previa.'],
   ]
@@ -212,8 +221,9 @@ function PreparationScreen({ study, closing, error, close, reset }: {
           {error && <p className="registration-error" role="alert">{error}</p>}
           <div className="actions">
             <BackButton onClick={() => go('identificacion')} disabled={closing} />
-            <button className="btn btn-primary" disabled={closing} onClick={() => { camera.stop(); close() }}>
-              {closing ? 'Cerrando…' : 'Terminar preparación'} <Arrow />
+            <button className="btn btn-primary" disabled={closing || pilot === undefined}
+              onClick={() => { camera.stop(); if (pilot) go('estimulo'); else close() }}>
+              {closing ? 'Cerrando…' : pilot ? 'Continuar al video' : 'Terminar preparación'} <Arrow />
             </button>
           </div>
         </>
@@ -241,8 +251,8 @@ export default function ParticipantFlow() {
   let screen = route
   if (recovery !== 'ready') screen = 'bienvenida'
   else if (study?.ended_at && route !== 'bienvenida') screen = 'preparacion'
-  else if (!consentConfirmed && (screen === 'identificacion' || screen === 'preparacion')) screen = 'consentimiento'
-  else if (!study && screen === 'preparacion') screen = 'identificacion'
+  else if (!consentConfirmed && (screen === 'identificacion' || screen === 'preparacion' || screen === 'estimulo')) screen = 'consentimiento'
+  else if (!study && (screen === 'preparacion' || screen === 'estimulo')) screen = 'identificacion'
 
   useEffect(() => {
     const id = registrationId.current
@@ -395,5 +405,8 @@ export default function ParticipantFlow() {
     submit={submit} busy={busy} ageError={ageError} genderError={genderError} error={error} recover={recoverSaved} />
   if (screen === 'preparacion' && study) return <PreparationScreen study={study} closing={busy} error={error}
     close={() => close(false)} reset={() => reset()} />
+  if (screen === 'estimulo' && study && registrationId.current)
+    return <StimulusScreen sessionId={study.id} registrationId={registrationId.current}
+      onBack={() => go('preparacion')} onHome={() => reset()} />
   return <Welcome study={study} status={notice} recovery={recovery} retry={() => setRecovery('checking')} />
 }

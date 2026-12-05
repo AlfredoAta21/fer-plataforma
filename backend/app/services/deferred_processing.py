@@ -6,12 +6,13 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-from sqlalchemy import and_, func
+from sqlalchemy import and_, func, inspect
 from sqlmodel import Session, select
 
 from backend.app.models import StudySession, utc_now
 from backend.app.models.deferred import DeferredCapture, DeferredFrame
 from backend.app.models.deferred_processing import ProcessingAttempt, ProcessingInput, ProcessingResult, ProcessingRun
+from backend.app.models.stimulus_playback import PLAYBACK_CONSENT, StimulusPlayback
 from backend.app.services.inference import TOOLS, Worker
 from backend.app.services.processing_inputs import LABELS, InputProblem, input_metadata, load_input, manifest_digest
 
@@ -49,13 +50,19 @@ def capture_context(db: Session, session_id: int) -> tuple[DeferredCapture, Stud
     if capture.status != "finished" or not study.ended_at:
         raise ValueError("El procesamiento requiere una sesión finalizada.")
     version = "diagnostico-diferido-webcam-2026-12-04" if capture.source == "webcam" else "diagnostico-diferido-2026-12-04"
-    if capture.source not in ("synthetic", "webcam") or not study.consented_at or study.consent_version != version:
+    playback = db.get(StimulusPlayback, session_id) if inspect(db.connection()).has_table("stimulus_playback") else None
+    authorized = (playback.consented_at and playback.consent_version == PLAYBACK_CONSENT and capture.source == "webcam"
+                  if playback is not None else study.consent_version == version)
+    if capture.source not in ("synthetic", "webcam") or not study.consented_at or not authorized:
         raise ValueError("La sesión no cuenta con el consentimiento técnico correspondiente a su fuente.")
     frames = list(db.exec(select(DeferredFrame).where(
         DeferredFrame.session_id == session_id, DeferredFrame.storage_status == "stored",
     ).order_by(DeferredFrame.sequence)))
     if not frames:
         raise ValueError("La sesión finalizada no contiene fotogramas almacenados.")
+    if playback is not None and any(frame.presentation_id != playback.presentation_id or frame.stimulus_ms is None
+                                    for frame in frames):
+        raise ValueError("Hay fotogramas sin asociación con la presentación audiovisual.")
     return capture, study, frames
 
 
